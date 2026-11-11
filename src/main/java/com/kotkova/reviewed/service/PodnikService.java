@@ -89,6 +89,14 @@ public class PodnikService {
     public void nastavTitulniFotku(Podnik p) {
         if (p == null) return;
 
+        // Pokud má podnik vlastní profilovou fotku z formuláře,
+        // necháme idTitulniFotky null, aby Thymeleaf věděl, že má načíst tu profilovou.
+        if (p.getProfilovaFotka() != null) {
+            p.setIdTitulniFotky(null);
+            return; // Dál už fotky z recenzí nehledáme
+        }
+
+        // Pokud profilovou nemá, pokusíme se najít alespoň nějakou fotku z recenzí
         List<Long> fotkaIds = fotkaRepository.najdiIdFotekPodlePodniku(p.getIdPodniku());
 
         if (!fotkaIds.isEmpty()) {
@@ -150,5 +158,8 @@ public class PodnikService {
         return ulozenyPodnikRepository
                 .findByUzivatel_IdUzivateleAndPodnik_IdPodniku(idUzivatele, idPodniku)
                 .isPresent();
+    }
+    public Podnik pridejPodnik(Podnik podnik) {
+        return podnikRepository.save(podnik);
     }
 }

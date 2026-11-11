@@ -35,17 +35,17 @@
                         </span>
                     </th:block>
                 </div>
-                <p class="bio" th:text="${podnik.popis}"></p>
+                <p class="bio" th:if="${not #strings.isEmpty(podnik.popis)}" th:text="${podnik.popis}"></p>
             </div>
             <div class="contact">
-                <div class="phone">
+                <div class="phone" th:if="${not #strings.isEmpty(podnik.telefon)}">
                     <span class="material-symbols-outlined">
                         call
                     </span>
                     <p th:text="${podnik.telefon}"></p>
                 </div>
 
-                <div class="link">
+                <div class="link" th:if="${not #strings.isEmpty(podnik.urlWebu)}">
                     <span class="material-symbols-outlined">
                         link_2
                     </span>
@@ -79,11 +79,11 @@
                     <span th:text="${jeUlozen ? 'Uloženo' : 'Uložit'}"></span>
                 </button>
             </form>
-            <div class="opening">
+            <div class="opening" th:if="${not #strings.isEmpty(podnik.oteviraciDoba)}">
                 <p>Otevírací doba:</p>
                 <p th:text="${podnik.oteviraciDoba}"></p>
             </div>
-            <section class="tags-section">
+            <section class="tags-section" th:if="${not #lists.isEmpty(podnik.stitky)}">
                 <ul class="tags">
                     <li class="tag" th:each="s : ${podnik.stitky}" th:text="${s.nazev}">
                         Tag Name
@@ -91,22 +91,31 @@
                 </ul>
             </section>
 
-            <section class="photo-section">
+            <!-- Odstranili jsme maProfilovku z th:with a kontrolujeme to rovnou v th:if -->
+            <section class="photo-section"
+                     th:with="recenzeSFotkami=${seznamRecenzi != null ? seznamRecenzi.?[fotky != null and !fotky.isEmpty()] : null}"
+                     th:if="${podnik.profilovaFotka != null or not #lists.isEmpty(recenzeSFotkami)}">
+
                 <div class="photos">
 
+                    <!-- 1. VYKRESLENÍ PROFILOVÉ FOTKY PODNIKU (pokud existuje) -->
+                    <div class="photo" th:if="${podnik.profilovaFotka != null}">
+                        <img th:src="@{/image/podnik/{id}(id=${podnik.idPodniku})}" alt="Profilová fotka podniku" loading="lazy">
+                        <div class="author-row">
+                            <p>Autor:</p>
+                            <h4>Majitel podniku</h4>
+                        </div>
+                    </div>
+
+                    <!-- 2. VYKRESLENÍ FOTEK Z RECENZÍ -->
                     <th:block th:each="recenze : ${seznamRecenzi}">
-
                         <div class="photo" th:each="f : ${recenze.fotky}">
-
                             <img th:src="@{/image/fotka/{id}(id=${f.idFotky})}" alt="Fotka z recenze" loading="lazy">
-
                             <div class="author-row">
                                 <p>Autor:</p>
                                 <h4 th:text="${recenze.obsah?.uzivatel?.prezdivka ?: 'Anonym'}"></h4>
                             </div>
-
                         </div>
-
                     </th:block>
 
                 </div>
@@ -115,19 +124,6 @@
                 <h3 class="label">Recenze</h3>
                 <div class="no-reviews" th:if="${#lists.isEmpty(podnik.recenze)}">
                     <p>Zatím tu nejsou žádné recenze. Buďte první, kdo tento podnik ohodnotí!</p>
-                    <a sec:authorize="isAuthenticated()" th:href="@{/insert(podnikId=${podnik.idPodniku}, typId=${podnik.typPodniku.idTypuPodniku})}" class="insert-button">
-                        <span class="material-symbols-outlined">
-                            add
-                        </span>
-                        Přidat recenzi
-                    </a>
-
-                    <a sec:authorize="isAnonymous()" href="#" onclick="showAuthModal(event)" class="insert-button">
-                       <span class="material-symbols-outlined">
-                            add
-                       </span>
-                        Přidat recenzi
-                    </a>
                 </div>
                 <a sec:authorize="isAuthenticated()" th:href="@{/insert(podnikId=${podnik.idPodniku}, typId=${podnik.typPodniku.idTypuPodniku})}" class="insert-button">
                             <span class="material-symbols-outlined">

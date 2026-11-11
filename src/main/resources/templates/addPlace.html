@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/header.css">
+    <link rel="stylesheet" href="/insert.css">
+    <link rel="stylesheet" href="/footer.css">
+    <script src="/nav.js" defer></script>
+    <script src="/addPlace.js" defer></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Istok+Web:ital,wght@0,400;0,700;1,400;1,700&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Roboto+Flex:opsz,wght@8..144,100..1000&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+
+    <title>Reviewed</title>
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main>
+    <h2 class="section-title">Přidat nový podnik</h2>
+
+    <section class="insert">
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <form th:action="@{/admin/addPlace}" th:object="${novyPodnik}" method="POST" enctype="multipart/form-data">
+            <!-- PRVNÍ ČÁST: Základní informace -->
+            <div class="form-grid">
+
+                <!-- Přidána třída full-width pro roztažení přes celou šířku -->
+                <div class="full-width">
+                    <label for="nazev">* Název podniku</label>
+                    <input type="text" id="nazev" th:field="*{nazev}" required maxlength="50" placeholder="Např. Kavárna Severka">
+                    <div class="char-limit-error">Dosažen limit znaků (50).</div>
+                </div>
+
+                <div>
+                    <label for="typPodnikuSelect">* Typ podniku</label>
+                    <select id="typPodnikuSelect" th:field="*{typPodniku.idTypuPodniku}" required>
+                        <option value="">Vyberte typ</option>
+                        <option th:each="t : ${typyPodniku}"
+                                th:value="${t.idTypuPodniku}"
+                                th:text="${t.nazev}"></option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="telefon">Telefon</label>
+                    <input type="text" id="telefon" th:field="*{telefon}" maxlength="20" placeholder="+420 123 456 789">
+                    <div class="char-limit-error">Dosažen limit znaků (20).</div>
+                </div>
+
+                <div>
+                    <label for="urlWebu">URL Webu</label>
+                    <input type="text" id="urlWebu" th:field="*{urlWebu}" maxlength="255" placeholder="www.priklad.cz">
+                    <div class="char-limit-error">Dosažen limit znaků (255).</div>
+                </div>
+
+                <div>
+                    <label for="oteviraciDoba">Otevírací doba</label>
+                    <input type="text" id="oteviraciDoba" th:field="*{oteviraciDoba}" maxlength="100" placeholder="Po-Pá: 8:00 - 20:00">
+                    <div class="char-limit-error">Dosažen limit znaků (100).</div>
+                </div>
+            </div>
+            <div class="text-area-container">
+                <label for="popis">Popis</label>
+                <!-- Popis je v databázi CLOB, takže limit teoreticky nemá, ale můžeme omezit např. na 2000 -->
+                <textarea id="popis" th:field="*{popis}" placeholder="Zadejte krátký popis podniku..." rows="5" maxlength="2000"></textarea>
+                <div class="char-limit-error" style="margin-top: 0.5rem;">Dosažen limit znaků (2000).</div>
+            </div>
+
+            <div class="address-title"></div>
+
+            <!-- DRUHÁ ČÁST: Adresa -->
+            <div class="form-grid" style="grid-template-rows: auto;">
+                <div>
+                    <label for="ulice">* Ulice</label>
+                    <input type="text" id="ulice" th:field="*{adresa.ulice}" required maxlength="100" placeholder="Např. Nádražní">
+                    <div class="char-limit-error">Dosažen limit znaků (100).</div>
+                </div>
+
+                <div>
+                    <label for="cisloPopisne">* Číslo popisné</label>
+                    <input type="text" id="cisloPopisne" th:field="*{adresa.cisloPopisne}" required maxlength="10" placeholder="123/4a">
+                    <div class="char-limit-error">Dosažen limit znaků (10).</div>
+                </div>
+
+                <div>
+                    <label for="mestoSelect">* Město</label>
+                    <select id="mestoSelect" th:field="*{adresa.mesto.idMesta}" required>
+                        <option value="">Vyberte město</option>
+                        <option th:each="m : ${vsechnaMesta}"
+                                th:value="${m.idMesta}"
+                                th:text="${m.nazev}"></option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="psc">* PSČ</label>
+                    <input type="text" id="psc" th:field="*{adresa.psc}" required maxlength="5" placeholder="12345">
+                    <div class="char-limit-error">Dosažen limit znaků (5).</div>
+                </div>
+            </div>
+
+            <div class="photo-upload-container" style="width: 100%; margin-top: 1rem;">
+                <label for="photos">Fotky podniku</label>
+                <div class="file-upload-area" id="upload-area">
+                    <p id="upload-text">Přetáhněte nebo klikněte sem a vyberte</p>
+                    <input
+                            type="file"
+                            id="photos"
+                            name="fotkySoubory"
+                            multiple
+                            accept="image/*"
+                            onchange="previewImages(event)">
+                </div>
+            </div>
+
+            <button class="upload" type="submit">Přidat podnik</button>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

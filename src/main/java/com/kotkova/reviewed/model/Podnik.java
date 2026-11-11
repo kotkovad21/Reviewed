@@ -8,9 +8,10 @@ import java.util.List;
 @Table(name = "PODNIKY")
 public class Podnik {
 
-    @Id
+    @Id // Označuje primární klíč
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // Přidané generování
     @Column(name = "id_podniku")
-    private Long idPodniku;
+    private Long idPodniku; // <-- TENTO ŘÁDEK TAM PRAVDĚPODOBNĚ CHYBÍ NEBO MÁ PŘEKLEP
 
     @Column(name = "nazev")
     private String nazev;
@@ -27,13 +28,13 @@ public class Podnik {
     @Column(name = "oteviraci_doba")
     private String oteviraciDoba;
 
+    @Lob // Anotace @Lob říká, že jde o velký objekt (BLOB)
+    @Column(name = "profilova_fotka")
+    private byte[] profilovaFotka;
+
     @ManyToOne
     @JoinColumn(name = "id_typu_podniku")
     private TypPodniku typPodniku;
-
-    @ManyToOne
-    @JoinColumn(name = "id_adresy")
-    private Adresa adresa;
 
     @Transient
     private List<Stitek> stitky;
@@ -46,6 +47,10 @@ public class Podnik {
 
     @Transient
     private Long idTitulniFotky;
+
+    @ManyToOne(cascade = CascadeType.ALL) // TADY PŘIDÁŠ KASKÁDU
+    @JoinColumn(name = "id_adresy")
+    private Adresa adresa;
 
     public Double getPrumernyRating() { return prumernyRating; }
     public void setPrumernyRating(Double prumernyRating) { this.prumernyRating = prumernyRating; }
@@ -83,5 +88,11 @@ public class Podnik {
     public List<Recenze> getRecenze() { return recenze; }
     public void setRecenze(List<Recenze> recenze) { this.recenze = recenze; }
 
+    public byte[] getProfilovaFotka() {
+        return profilovaFotka;
+    }
 
+    public void setProfilovaFotka(byte[] profilovaFotka) {
+        this.profilovaFotka = profilovaFotka;
+    }
 }

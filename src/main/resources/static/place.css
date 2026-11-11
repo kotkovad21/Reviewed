@@ -21,6 +21,7 @@ main {
   box-shadow: 12px 12px 0px var(--light-color); 
   padding-bottom: 3rem;
   margin-bottom: 3rem;
+  gap: 1rem;
 }
 .save-form{
     margin: auto;
@@ -99,6 +100,7 @@ main {
   flex-direction: row;
 justify-content: space-around;
     align-items: center;
+
 }
 .contact .material-symbols-outlined{
   color: var(--darker-color);
@@ -269,6 +271,7 @@ opacity: 1;
   flex-direction: column;
   max-width: 90%;
   margin: auto;
+  margin-top: 1rem;
 }
 .reviews-section .label{
   margin: auto;

@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 public class Adresa {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // TOTO PŘIDEJ
     @Column(name = "id_adresy")
     private Long idAdresy;
 

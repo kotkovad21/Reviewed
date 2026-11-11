@@ -85,9 +85,12 @@
                                     th:text="${v.nazev}"></option>
                         </select>
                     </div>
+                    <!-- Část s tagy -->
                     <div class="form-group">
                         <label for="tagInput">Přidejte štítky</label>
-                        <input type="text" id="tagInput" list="tagSuggestions" placeholder="Napište nebo klikněte a vyberte">
+                        <!-- Přidán maxlength="20" -->
+                        <input type="text" id="tagInput" list="tagSuggestions" placeholder="Napište nebo klikněte a vyberte" maxlength="20">
+                        <div class="char-limit-error">Dosažen limit znaků (20).</div>
 
                         <datalist id="tagSuggestions">
                             <option th:each="s : ${vsechnyStitky}"
@@ -95,23 +98,25 @@
                                     th:data-id="${s.idStitku}"></option>
                         </datalist>
 
-
                         <div id="hiddenTagInputs"></div>
                     </div>
                 </div>
                 <div id="selectedTags" class="tags"></div>
 
+                <!-- Část s textem recenze -->
                 <div class="text-area-container">
                     <label for="review-text">* Text</label>
+                    <!-- Přidán maxlength="4000" -->
                     <textarea
-                    id="review-text"
-                    name="review-text"
-                    placeholder="Rozepište se o vaší návštěvě"
-                    rows="5"
-                    required
-                    th:field="*{obsah.text}"
-                    >
-                    </textarea>
+                            id="review-text"
+                            name="review-text"
+                            placeholder="Rozepište se o vaší návštěvě"
+                            rows="5"
+                            required
+                            th:field="*{obsah.text}"
+                            maxlength="4000"
+                    ></textarea>
+                    <div class="char-limit-error" style="margin-top: 0.5rem;">Dosažen limit znaků (4000).</div>
                 </div>
                
                 

@@ -319,3 +319,33 @@ button.upload :active {
     font-size: 40px;
   }
 }
+
+/* --- CHYBOVÉ HLÁŠKY PRO MAXIMÁLNÍ DÉLKU --- */
+.char-limit-error {
+    display: none; /* Ve výchozím stavu je skrytá */
+    color: var(--dark-color);
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-top: 0.4rem;
+    padding-left: 0.5rem;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- ÚPRAVY ROZLOŽENÍ FORMULÁŘE --- */
+
+/* Roztáhne element přes všechny sloupce v gridu */
+.full-width {
+    grid-column: 1 / -1;
+}
+
+/* Vzhled nadpisu pro rozdělení sekcí (např. Adresa) */
+.address-title {
+    margin-top: 1rem;
+    margin-left: auto;
+    margin-right: auto;
+}

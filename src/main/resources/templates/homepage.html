@@ -105,11 +105,18 @@
                     <a class="popularcard" th:href="@{/place/{id}(id=${p.idPodniku})}">
 
                         <div class="card-image-placeholder">
-                            <th:block th:if="${p.idTitulniFotky != null}">
-                                <img th:src="@{/image/fotka/{id}(id=${p.idTitulniFotky})}" loading="lazy">
+                            <!-- Pokud má podnik vlastní profilovou fotku -->
+                            <th:block th:if="${p.profilovaFotka != null}">
+                                <img th:src="@{/image/podnik/{id}(id=${p.idPodniku})}" alt="Titulní fotka" loading="lazy">
                             </th:block>
 
-                            <div class="fallback-icon" th:if="${p.idTitulniFotky == null}">
+                            <!-- Pokud profilovku nemá, ale má aspoň nějakou fotku z recenze -->
+                            <th:block th:if="${p.profilovaFotka == null and p.idTitulniFotky != null}">
+                                <img th:src="@{/image/fotka/{id}(id=${p.idTitulniFotky})}" alt="Titulní fotka z recenze" loading="lazy">
+                            </th:block>
+
+                            <!-- Pokud nemá vůbec nic (ani profilovku, ani fotku v recenzích) -->
+                            <div class="fallback-icon" th:if="${p.profilovaFotka == null and p.idTitulniFotky == null}">
                                 <span class="material-symbols-outlined">image</span>
                             </div>
                         </div>

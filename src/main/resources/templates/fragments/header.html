@@ -14,6 +14,19 @@
         </nav>
 
         <nav class="nav-icons">
+
+            <!-- ADMIN DROPDOWN MENU -->
+            <div class="admin-dropdown" th:if="${#authorization.expression('isAuthenticated()') and (#authentication.principal.uzivatel.role.idRole == 2 or #authentication.principal.uzivatel.role.idRole == 3)}">
+                <a href="#">
+                    <span class="material-symbols-outlined">admin_panel_settings</span>
+                </a>
+                <div class="admin-dropdown-content">
+                    <a th:href="@{/admin/addPlace}">Přidat podnik</a>
+                    <a href="#">Schvalování fotek</a>
+                    <a href="#">Správa uživatelů</a>
+                </div>
+            </div>
+
             <th:block sec:authorize="isAnonymous()">
                 <a href="/login" class="nav-link">Přihlásit se</a>
                 <a href="/register" class="nav-link">Registrace</a>

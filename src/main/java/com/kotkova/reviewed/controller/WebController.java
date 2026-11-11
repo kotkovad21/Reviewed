@@ -5,6 +5,7 @@ import com.kotkova.reviewed.service.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -30,6 +31,7 @@ public class WebController {
     private final StitekService stitekService;
     private final FotkaService fotkaService;
     private final PratelstviService pratelstviService;
+    private final MestoService mestoService;
 
     public WebController(PodnikService podnikService,
                          RecenzeService recenzeService,
@@ -38,7 +40,8 @@ public class WebController {
                          ViditelnostService viditelnostService,
                          StitekService stitekService,
                          FotkaService fotkaService,
-                         PratelstviService pratelstviService) {
+                         PratelstviService pratelstviService,
+                         MestoService mestoService) {
 
         this.podnikService = podnikService;
         this.recenzeService = recenzeService;
@@ -48,6 +51,7 @@ public class WebController {
         this.stitekService = stitekService;
         this.fotkaService = fotkaService;
         this.pratelstviService = pratelstviService;
+        this.mestoService = mestoService;
     }
 
     @GetMapping("/")
@@ -483,6 +487,7 @@ Pageable pageable = PageRequest.of(0, 12);
         Long mojeId = user.getIdUzivatele();
         model.addAttribute("zadosti", pratelstviService.ziskejZadosti(mojeId));
         model.addAttribute("pratele", pratelstviService.ziskejPratele(mojeId));
+        model.addAttribute("odeslaneZadosti", pratelstviService.ziskejOdeslaneZadosti(mojeId));
 
         // NOVÉ: Pokud uživatel něco hledá v Searchbaru
         if (search != null && !search.trim().isEmpty()) {
@@ -552,5 +557,66 @@ Pageable pageable = PageRequest.of(0, 12);
         } else {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Nemáte oprávnění");
         }
+    }
+    // Zobrazení formuláře pro přidání podniku
+    @GetMapping("/admin/addPlace")
+    public String showAddPlaceForm(Model model, @AuthenticationPrincipal CustomUserDetails user) {
+
+        // 1. Vytáhneme si plnohodnotného uživatele z databáze
+        Uzivatel prihlaseny = (user != null) ? uzivatelService.ziskejUzivatelePodleEmailu(user.getUsername()) : null;
+
+        // 2. Teď už můžeme bezpečně volat getRole()
+        if (prihlaseny == null || (prihlaseny.getRole().getIdRole() != 2 && prihlaseny.getRole().getIdRole() != 3)) {
+            return "redirect:/"; // Pokud není admin, vyhodíme ho na hlavní stranu
+        }
+
+        model.addAttribute("novyPodnik", new Podnik());
+        model.addAttribute("typyPodniku", typPodnikuService.ziskejVsechnyTypy());
+
+        model.addAttribute("vsechnaMesta", mestoService.ziskejVsechnaMesta());
+
+        return "addPlace";
+    }
+
+    // Zpracování odeslaného formuláře (přidání podniku)
+    @PostMapping("/admin/addPlace")
+    public String processAddPlace(@ModelAttribute("novyPodnik") Podnik podnik,
+                                  @RequestParam(value = "fotkySoubory", required = false) MultipartFile[] fotkySoubory,
+                                  @AuthenticationPrincipal CustomUserDetails user,
+                                  org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
+
+        // 1. Znovu si vytáhneme plnohodnotného uživatele
+        Uzivatel prihlaseny = (user != null) ? uzivatelService.ziskejUzivatelePodleEmailu(user.getUsername()) : null;
+
+        // 2. Kontrola role
+        if (prihlaseny == null || (prihlaseny.getRole().getIdRole() != 2 && prihlaseny.getRole().getIdRole() != 3)) {
+            return "redirect:/";
+        }
+
+        try {
+            if (fotkySoubory != null && fotkySoubory.length > 0 && !fotkySoubory[0].isEmpty()) {
+                podnik.setProfilovaFotka(fotkySoubory[0].getBytes());
+            }
+            podnikService.pridejPodnik(podnik);
+
+            redirectAttributes.addFlashAttribute("successMessage", "Podnik byl úspěšně přidán do databáze!");
+            return "redirect:/admin/addPlace";
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            redirectAttributes.addFlashAttribute("errorMessage", "Chyba při přidávání podniku.");
+            return "redirect:/admin/addPlace";
+        }
+    }
+    @GetMapping("/image/podnik/{id}")
+    public ResponseEntity<byte[]> getProfilovaFotkaPodniku(@PathVariable Long id) {
+        Podnik podnik = podnikService.ziskejPodnikPodleId(id);
+
+        if (podnik != null && podnik.getProfilovaFotka() != null) {
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_TYPE, "image/jpeg") // Nebo zjisti přesný typ
+                    .body(podnik.getProfilovaFotka());
+        }
+        return ResponseEntity.notFound().build();
     }
 }

@@ -1,4 +1,22 @@
+document.addEventListener('DOMContentLoaded', function() {
 
+    // --- HLÍDÁNÍ MAXIMÁLNÍ DÉLKY ZNAKŮ ---
+    const inputs = document.querySelectorAll('input[maxlength], textarea[maxlength]');
+
+    inputs.forEach(input => {
+        input.addEventListener('input', function() {
+            const maxLength = parseInt(this.getAttribute('maxlength'), 10);
+            const errorDiv = this.nextElementSibling;
+
+            if (errorDiv && errorDiv.classList.contains('char-limit-error')) {
+                if (this.value.length >= maxLength) {
+                    errorDiv.style.display = 'block';
+                } else {
+                    errorDiv.style.display = 'none';
+                }
+            }
+        });
+    });
 
 // 1. NOVÉ: Logika pro předvyplnění formuláře při příchodu z detailu podniku
 document.addEventListener('DOMContentLoaded', function() {
