@@ -13,7 +13,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
@@ -33,7 +32,6 @@ public class AuthApiController {
 
     private final AuthenticationManager authenticationManager;
     private final UzivatelService uzivatelService;
-    private final PasswordEncoder passwordEncoder;
     private final ApiMapper mapper;
 
     private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
@@ -41,11 +39,9 @@ public class AuthApiController {
 
     public AuthApiController(AuthenticationManager authenticationManager,
                              UzivatelService uzivatelService,
-                             PasswordEncoder passwordEncoder,
                              ApiMapper mapper) {
         this.authenticationManager = authenticationManager;
         this.uzivatelService = uzivatelService;
-        this.passwordEncoder = passwordEncoder;
         this.mapper = mapper;
     }
 
@@ -116,8 +112,9 @@ public class AuthApiController {
             errors.put("prezdivka", "Tato přezdívka už je zabraná.");
         }
 
-        if (heslo.length() < 6) {
-            errors.put("heslo", "Heslo musí mít alespoň 6 znaků.");
+        String chybaHesla = UzivatelService.zkontrolujDelkuHesla(heslo);
+        if (chybaHesla != null) {
+            errors.put("heslo", chybaHesla);
         }
 
         if (!errors.isEmpty()) {
@@ -127,7 +124,7 @@ public class AuthApiController {
         Uzivatel novy = new Uzivatel();
         novy.setEmail(email);
         novy.setPrezdivka(prezdivka);
-        novy.setHeslo(passwordEncoder.encode(heslo));
+        novy.setHeslo(heslo); // zahashuje se až ve službě (registrujNovehoUzivatele)
         uzivatelService.registrujNovehoUzivatele(novy);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(new RegisterResult(true, Map.of()));

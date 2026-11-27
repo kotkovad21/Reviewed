@@ -27,3 +27,7 @@ frontend/dist/
 
 # tajemství
 .env
+# přihlašovací údaje k databázi (vzor je application-local.properties.example)
+application-local.properties
+# záloha hesel z jednorázové migrace (obsahuje hesla v čistém textu)
+hesla-zaloha-*.csv

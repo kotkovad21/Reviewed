@@ -1,5 +1,7 @@
 // Validace úprav profilu a účtu. Stejná pravidla jako na backendu (ProfileApiController) a v databázi
 // (délky sloupců: přezdívka 40, jména 120, popis 160, e-mail 80, heslo 80).
+import { passwordError } from './passwordRules.js'
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export const NICKNAME_MAX = 40
@@ -39,8 +41,9 @@ export function validatePasswordChange({ stareHeslo, noveHeslo, noveHesloZnovu }
   const errors = {}
 
   if (!stareHeslo) errors.stareHeslo = 'Zadejte současné heslo.'
-  if (!noveHeslo || noveHeslo.length < 6 || noveHeslo.length > 80) {
-    errors.noveHeslo = 'Nové heslo musí mít 6 až 80 znaků.'
+  const chybaHesla = passwordError(noveHeslo)
+  if (chybaHesla) {
+    errors.noveHeslo = chybaHesla
   } else if (noveHeslo !== noveHesloZnovu) {
     errors.noveHesloZnovu = 'Nová hesla se neshodují.'
   }

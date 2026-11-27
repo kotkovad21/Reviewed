@@ -1,3 +1,5 @@
+import { passwordError } from './passwordRules.js'
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function validateLogin({ username, password }) {
@@ -11,6 +13,7 @@ export function validateRegister({ email, prezdivka, heslo }) {
   const errors = {}
   if (!EMAIL_RE.test(email.trim())) errors.email = 'Zadejte platný e-mail.'
   if (prezdivka.trim().length < 3) errors.prezdivka = 'Přezdívka musí mít alespoň 3 znaky.'
-  if (heslo.length < 6) errors.heslo = 'Heslo musí mít alespoň 6 znaků.'
+  const chybaHesla = passwordError(heslo)
+  if (chybaHesla) errors.heslo = chybaHesla
   return errors
 }

@@ -108,6 +108,27 @@ npx lighthouse http://localhost:4173/ --output=html --output-path=lighthouse-hom
 - Validace vstupů na straně klienta i na serveru.
 - Backend: Spring Boot, REST API v balíčku `com.kotkova.reviewed.api`, přihlášení přes session cookie.
 
+## 3b. Zabezpečení hesel a tajných údajů
+
+- **Hesla uživatelů:** ukládají se jako BCrypt hash (`{bcrypt}` + 60 znaků, vejde se do sloupce `HESLO`, který má
+  80 znaků). Dřív byla v databázi v čistém textu (`NoOpPasswordEncoder`).
+- **Přechod bez výpadku:** `DelegatingPasswordEncoder` ověří i staré heslo v čistém textu (nikdo se nezamkne)
+  a `CustomUserDetailsService.updatePassword` ho po úspěšném přihlášení automaticky přehashuje.
+- **Jednorázová migrace všech hesel:** `PasswordMigrationRunner`, spouští se jen vlastností
+  `--app.migrate-passwords=dry` (jen výpis) nebo `=run` (záloha do `hesla-zaloha-*.csv`, pak přehashování
+  s kontrolou každého hashe). Zjištěno `dry`: 24 uživatelů, všech 24 ke změně.
+- **Jedno místo kódování:** hashování je v `UzivatelService.registrujNovehoUzivatele` (registrace ve Spring
+  formuláři i v API) a v `ProfileApiController` (změna hesla). Heslo se nikdy nevrací z API.
+- **Délka hesla:** BCrypt bere nejvýše 72 bajtů, proto 6 znaků až 72 bajtů (znak s diakritikou je 2 bajty),
+  kontrola na frontendu (`passwordRules.js`) i na backendu (`UzivatelService.zkontrolujDelkuHesla`).
+- **Přihlašovací údaje k databázi** už nejsou v `application.properties`, ale v `application-local.properties`
+  (je v `.gitignore`, vzor je `application-local.properties.example`) nebo v proměnných prostředí
+  `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
+- **Testy:** `PasswordEncoderTest` (7), `CustomUserDetailsServiceTest` (4, přehashování při přihlášení),
+  `passwordRules.test.js` (5).
+- **Známé omezení:** CSRF je vypnuté jen pro `/api/**` (REST API se session cookie přes proxy ze stejné adresy).
+  Staré heslo k databázi zůstává v historii Gitu (v dřívějších commitech), proto je rozumné ho změnit.
+
 ## 4. Co ještě zbývá před odevzdáním
 
 - README v kořeni repozitáře (spuštění frontendu, režimy API a demo, volitelně backend)

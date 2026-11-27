@@ -1,0 +1,5 @@
+# Vzor lokálního nastavení databáze. Zkopíruj tento soubor jako application-local.properties
+# (do složky backend) a doplň své údaje. Soubor application-local.properties se nedává do Gitu.
+spring.datasource.url=jdbc:oracle:thin:@HOST:1521:SID
+spring.datasource.username=UZIVATEL
+spring.datasource.password=HESLO

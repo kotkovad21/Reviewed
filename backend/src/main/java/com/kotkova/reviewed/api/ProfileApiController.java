@@ -195,8 +195,9 @@ public class ProfileApiController {
             errors.put("stareHeslo", "Nesprávné současné heslo.");
         }
         String nove = body.noveHeslo() == null ? "" : body.noveHeslo();
-        if (nove.length() < 6 || nove.length() > 80) {
-            errors.put("noveHeslo", "Nové heslo musí mít 6 až 80 znaků.");
+        String chybaHesla = UzivatelService.zkontrolujDelkuHesla(nove);
+        if (chybaHesla != null) {
+            errors.put("noveHeslo", chybaHesla);
         }
         if (!errors.isEmpty()) return chyby(errors);
 

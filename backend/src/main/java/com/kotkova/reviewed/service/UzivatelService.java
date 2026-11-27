@@ -6,22 +6,41 @@ import com.kotkova.reviewed.repository.MestoRepository;
 import com.kotkova.reviewed.repository.RoleRepository;
 import com.kotkova.reviewed.repository.UzivatelRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
 public class UzivatelService {
+    /** BCrypt bere nejvýše 72 bajtů hesla (znak s diakritikou má 2 bajty), delší heslo odmítá. */
+    public static final int MAX_BAJTU_HESLA = 72;
+    public static final int MIN_ZNAKU_HESLA = 6;
+
     private final UzivatelRepository uzivatelRepository;
     private final RoleRepository roleRepository;
     private final MestoRepository mestoRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public UzivatelService(UzivatelRepository uzivatelRepository,
                            RoleRepository roleRepository,
-                           MestoRepository mestoRepository) {
+                           MestoRepository mestoRepository,
+                           PasswordEncoder passwordEncoder) {
         this.uzivatelRepository = uzivatelRepository;
         this.roleRepository = roleRepository;
         this.mestoRepository = mestoRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    /** Má heslo povolenou délku (alespoň 6 znaků, nejvýše 72 bajtů)? Chybovou hlášku vrací null, když je v pořádku. */
+    public static String zkontrolujDelkuHesla(String heslo) {
+        if (heslo == null || heslo.length() < MIN_ZNAKU_HESLA) {
+            return "Heslo musí mít alespoň " + MIN_ZNAKU_HESLA + " znaků.";
+        }
+        if (heslo.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > MAX_BAJTU_HESLA) {
+            return "Heslo je příliš dlouhé (nejvýše " + MAX_BAJTU_HESLA + " bajtů, znaky s diakritikou zabírají 2).";
+        }
+        return null;
     }
 
     public Uzivatel ziskejUzivatelePodleId(Long id) {
@@ -32,7 +51,9 @@ public class UzivatelService {
         return uzivatelRepository.findByEmail(email).orElse(null);
     }
 
+    /** Uloží nového uživatele. Heslo se očekává v čistém textu, do databáze se uloží jen jeho BCrypt hash. */
     public void registrujNovehoUzivatele(Uzivatel u) {
+        u.setHeslo(passwordEncoder.encode(u.getHeslo()));
         u.setDatumRegistrace(java.time.LocalDate.now());
         if (u.getKrestniJmeno() == null) u.setKrestniJmeno("Jméno");
         if (u.getPrijmeni() == null) u.setPrijmeni("Příjmení");

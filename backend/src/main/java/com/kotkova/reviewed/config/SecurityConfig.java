@@ -8,10 +8,16 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.crypto.password.NoOpPasswordEncoder;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.HashMap;
+import java.util.Map;
 
 @Configuration
 @EnableWebSecurity
@@ -63,6 +69,38 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return NoOpPasswordEncoder.getInstance();
+        return vytvorPasswordEncoder();
+    }
+
+    /**
+     * Nová hesla se ukládají jako BCrypt: "{bcrypt}" + 60 znaků, takže se vejdou do sloupce HESLO (80 znaků).
+     * Stará hesla v čistém textu (bez předpony) se pořád dají ověřit, aby se nikdo nezamkl, a po prvním
+     * úspěšném přihlášení se automaticky přehashují (viz CustomUserDetailsService.updatePassword).
+     * Je to samostatná metoda, aby šla otestovat bez spuštění celé aplikace.
+     */
+    public static PasswordEncoder vytvorPasswordEncoder() {
+        Map<String, PasswordEncoder> encoders = new HashMap<>();
+        encoders.put("bcrypt", new BCryptPasswordEncoder());
+
+        DelegatingPasswordEncoder encoder = new DelegatingPasswordEncoder("bcrypt", encoders);
+        encoder.setDefaultPasswordEncoderForMatches(new StarePlainTextHeslo());
+        return encoder;
+    }
+
+    /** Ověřuje jen hesla uložená v čistém textu před zavedením BCrypt. Nová hesla už takhle neukládá nikdy. */
+    static class StarePlainTextHeslo implements PasswordEncoder {
+        @Override
+        public String encode(CharSequence rawPassword) {
+            throw new UnsupportedOperationException("Hesla se v čistém textu už neukládají");
+        }
+
+        @Override
+        public boolean matches(CharSequence rawPassword, String encodedPassword) {
+            if (rawPassword == null || encodedPassword == null) return false;
+            // porovnání v konstantním čase (nezáleží, kolik prvních znaků se shoduje)
+            return MessageDigest.isEqual(
+                    rawPassword.toString().getBytes(StandardCharsets.UTF_8),
+                    encodedPassword.getBytes(StandardCharsets.UTF_8));
+        }
     }
 }
