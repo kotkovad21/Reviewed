@@ -18,6 +18,16 @@ export function fotkaUrl(id) {
   }
 }
 
+// Profilová fotka uživatele (nová v LocalStorage nebo ze Springu /image/uzivatel/{id}), jinak výchozí.
+// version: změní se po nahrání nové fotky, aby prohlížeč nezobrazil starou ze své paměti.
+export function userPhotoUrl(user, version = null) {
+  if (user?.profilovaFotkaId) return fotkaUrl(user.profilovaFotkaId)
+  if (user?.maFotku) {
+    return `/image/uzivatel/${user.idUzivatele}${version === null ? '' : `?v=${version}`}`
+  }
+  return '/default_pfp.png'
+}
+
 // Profilová fotka podniku: nově přidaný podnik má id fotky v LocalStorage (profilovaFotkaId),
 // ostatní se načítají ze Springu.
 export function podnikFotkaUrl(podnik) {

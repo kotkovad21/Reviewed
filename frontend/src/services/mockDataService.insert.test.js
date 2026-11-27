@@ -1,5 +1,5 @@
 import { beforeEach, describe, it, expect } from 'vitest'
-import { addPlace, addReview, getPlace, getReview, getReviewsForPlace } from './dataService'
+import { addPlace, addReview, getPlace, getReview, getReviewsForPlace } from './mockDataService'
 import { fotkaUrl } from './photoService'
 
 beforeEach(() => localStorage.clear())

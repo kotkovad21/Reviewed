@@ -151,15 +151,17 @@ public class RecenzeService {
 
     public Page<Recenze> ziskejGlobalniFiltrovaneRecenze(Pageable pageable, Uzivatel prihlaseny, String business, List<String> tags) {
 
+        Long typId = (business == null || business.equals("all")) ? null : Long.parseLong(business);
+        Long tagCount = (tags == null || tags.isEmpty()) ? null : (long) tags.size();
+
+        // Admin vidí všechny nesmazané recenze, ale filtry (typ podniku a štítky) platí i pro něj
         if (prihlaseny != null && (prihlaseny.getRole().getIdRole() == 2 || prihlaseny.getRole().getIdRole() == 3)) {
-            Page<Recenze> stranka = recenzeRepository.najdiVsechnyRecenzeProAdmina(pageable);
+            Page<Recenze> stranka = recenzeRepository.najdiVsechnyFiltrovaneRecenzeProAdmina(typId, tags, tagCount, pageable);
             for (Recenze r : stranka) { pripojIdTitulniFotky(r); }
             return stranka;
         }
 
         Long mojeId = (prihlaseny != null) ? prihlaseny.getIdUzivatele() : -1L;
-        Long typId = (business == null || business.equals("all")) ? null : Long.parseLong(business);
-        Long tagCount = (tags == null || tags.isEmpty()) ? null : (long) tags.size();
 
         Page<Recenze> stranka = recenzeRepository.najdiGlobalniFiltrovaneRecenze(mojeId, typId, tags, tagCount, pageable);
 

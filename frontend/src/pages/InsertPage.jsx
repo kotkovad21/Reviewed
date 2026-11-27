@@ -1,13 +1,15 @@
 import { Fragment, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import CharLimitError from '../components/CharLimitError.jsx'
+import FormAlert from '../components/FormAlert.jsx'
 import PhotoUpload from '../components/PhotoUpload.jsx'
 import { useAuth } from '../context/useAuth.js'
+import { useAsync } from '../hooks/useAsync.js'
+import { useLookups } from '../hooks/useLookups.js'
 import { usePageStyles } from '../hooks/usePageStyles.js'
 import { usePhotoSelection } from '../hooks/usePhotoSelection.js'
-import {
-  addReview, getAllPlaces, getPlaceTypes, getTags, getVisibilities,
-} from '../services/dataService.js'
+import { addReview, getPlaceOptions } from '../services/dataService.js'
+import { ApiError } from '../services/httpClient.js'
 import insertCss from '../styles/insert.css?inline'
 import { REVIEW_TEXT_MAX, validateReviewForm } from '../utils/formValidation.js'
 
@@ -19,8 +21,11 @@ export default function InsertPage() {
   const [params] = useSearchParams()
   const { photos, error: photoError, selectFiles } = usePhotoSelection()
 
-  const podniky = getAllPlaces()
-  const allTags = getTags()
+  // číselníky (typy, štítky, viditelnosti) a podniky z backendu, nebo z ukázkových dat
+  const lookups = useLookups()
+  const allTags = lookups.stitky
+  const placeOptions = useAsync(() => getPlaceOptions(), [])
+  const podniky = placeOptions.data ?? [] // než se načtou, je data null
 
   // předvyplnění při příchodu z detailu podniku (?podnikId=..&typId=..)
   const prefilled = params.get('podnikId') && params.get('typId')
@@ -35,7 +40,7 @@ export default function InsertPage() {
   })
   const [tags, setTags] = useState([])
   const [tagInput, setTagInput] = useState('')
-  const [errorMessage, setErrorMessage] = useState('')
+  const [messages, setMessages] = useState([])
 
   const setField = (name, value) => setForm({ ...form, [name]: value })
   const handleChange = (e) => setField(e.target.name, e.target.value)
@@ -66,24 +71,33 @@ export default function InsertPage() {
     }
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
     const errors = validateReviewForm(form)
     if (Object.keys(errors).length > 0) {
-      setErrorMessage(Object.values(errors).join(' '))
+      setMessages(Object.values(errors))
       return
     }
 
     try {
-      // prázdná viditelnost = veřejná
-      addReview(
-        { ...form, idViditelnosti: form.idViditelnosti || 2, stitky: tags, fotky: photos },
+      // prázdná viditelnost = veřejná; štítky se posílají jako objekty z číselníku (kvůli id)
+      await addReview(
+        {
+          ...form,
+          idViditelnosti: form.idViditelnosti || 2,
+          stitky: tags.map((nazev) => allTags.find((s) => s.nazev === nazev)).filter(Boolean),
+          fotky: photos,
+        },
         user
       )
       navigate('/visits')
-    } catch {
-      setErrorMessage('Jejda, něco se pokazilo a recenze se nevytvořila. Zkuste to prosím znovu.')
+    } catch (error) {
+      // chybu validace ze serveru ukážeme, jinak obecnou hlášku
+      const serverMessage = error instanceof ApiError && error.status < 500 ? error.message : null
+      setMessages([
+        serverMessage ?? 'Jejda, něco se pokazilo a recenze se nevytvořila. Zkuste to prosím znovu.',
+      ])
     }
   }
 
@@ -96,16 +110,15 @@ export default function InsertPage() {
       <h2 className="section-title">Přidat recenzi</h2>
 
       <section className="insert">
-        {errorMessage && <div className="alert alert-error">{errorMessage}</div>}
-        {photoError && <div className="alert alert-error">{photoError}</div>}
-
         <form onSubmit={handleSubmit} noValidate>
+          <FormAlert messages={[...messages, photoError]} />
+
           <div className="form-grid">
             <div>
               <label htmlFor="typPodnikuSelect">* Typ podniku</label>
               <select id="typPodnikuSelect" required value={typId} onChange={handleTypeChange}>
                 <option value="">Vyberte typ</option>
-                {getPlaceTypes().map((t) => (
+                {lookups.typyPodniku.map((t) => (
                   <option key={t.idTypuPodniku} value={t.idTypuPodniku}>{t.nazev}</option>
                 ))}
               </select>
@@ -149,7 +162,7 @@ export default function InsertPage() {
                 value={form.idViditelnosti} onChange={handleChange}
               >
                 <option value="">Vyberte viditelnost</option>
-                {getVisibilities().map((v) => (
+                {lookups.viditelnosti.map((v) => (
                   <option key={v.idViditelnosti} value={v.idViditelnosti}>{v.nazev}</option>
                 ))}
               </select>

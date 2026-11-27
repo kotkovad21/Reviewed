@@ -16,7 +16,7 @@ export default function LoginPage() {
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setLoginFailed(false)
 
@@ -24,9 +24,13 @@ export default function LoginPage() {
     setErrors(validationErrors)
     if (Object.keys(validationErrors).length > 0) return
 
-    if (login(form.username.trim(), form.password)) {
-      navigate('/')
-    } else {
+    try {
+      if (await login(form.username.trim(), form.password)) {
+        navigate('/')
+      } else {
+        setLoginFailed(true)
+      }
+    } catch {
       setLoginFailed(true)
     }
   }

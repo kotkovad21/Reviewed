@@ -4,6 +4,7 @@ import Header from './Header.jsx'
 import SimpleHeader from './SimpleHeader.jsx'
 import Footer from './Footer.jsx'
 import AuthModal from './AuthModal.jsx'
+import DemoBanner from './DemoBanner.jsx'
 import { useAuth } from '../context/useAuth.js'
 
 export default function Layout({ simpleHeader = false }) {
@@ -19,6 +20,7 @@ export default function Layout({ simpleHeader = false }) {
 
   return (
     <>
+      <DemoBanner />
       {simpleHeader ? (
         <SimpleHeader />
       ) : (

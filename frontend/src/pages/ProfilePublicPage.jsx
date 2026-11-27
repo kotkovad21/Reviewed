@@ -1,11 +1,13 @@
-import { useReducer } from 'react'
 import { useParams } from 'react-router-dom'
-import ReviewListCard from '../components/ReviewListCard.jsx'
+import AsyncState from '../components/AsyncState.jsx'
+import PublicProfileView from '../components/PublicProfileView.jsx'
 import { useAuth } from '../context/useAuth.js'
+import { useAsync } from '../hooks/useAsync.js'
 import { usePageStyles } from '../hooks/usePageStyles.js'
-import { getReviews } from '../services/dataService.js'
-import { getStatus, sendRequest } from '../services/friendsService.js'
-import { getUserById } from '../services/userService.js'
+import {
+  getFriendStatus, getReviewsByAuthor, getUserProfile, sendFriendRequest,
+} from '../services/dataService.js'
+import { userPhotoUrl } from '../services/photoService.js'
 import profilePublicCss from '../styles/ProfilePublic.css?inline'
 
 // Veřejný profil jiného uživatele (původně profilePublic.html)
@@ -15,39 +17,32 @@ export default function ProfilePublicPage() {
   const autorId = Number(id)
   const { user } = useAuth()
   const mojeId = user ? user.idUzivatele : null
-  const [, refresh] = useReducer((n) => n + 1, 0)
+  const jeCizi = mojeId !== null && mojeId !== autorId
 
-  const autor = getUserById(autorId)
+  const profile = useAsync(() => getUserProfile(autorId), [autorId])
+  const reviews = useAsync(() => getReviewsByAuthor(autorId, mojeId), [autorId, mojeId])
+  const friend = useAsync(
+    () => (jeCizi ? getFriendStatus(mojeId, autorId) : Promise.resolve(null)),
+    [autorId, mojeId]
+  )
+
+  if (profile.loading || profile.error) {
+    return <AsyncState loading={profile.loading} error={profile.error} />
+  }
+  const autor = profile.data
   if (!autor) return <p>Uživatel nenalezen.</p>
 
-  const recenze = getReviews({ order: 'latest', authorId: autorId }, mojeId)
-  const stav = mojeId !== null && mojeId !== autorId ? getStatus(mojeId, autorId) : null
+  const stav = jeCizi ? friend.data : null
 
-  const handleAdd = (e) => {
+  const handleAdd = async (e) => {
     e.preventDefault()
-    sendRequest(mojeId, autorId)
-    refresh()
+    await sendFriendRequest(mojeId, autorId)
+    friend.reload()
   }
 
   return (
-    <>
-      <section className="section-basic">
-        <div className="basic-info">
-          <div className="profile-photo">
-            <img src="/default_pfp.png" alt="Default profile picture" />
-          </div>
-
-          <div className="bio">
-            <h4>{autor.popisProfilu}</h4>
-          </div>
-
-          <div className="name">
-            <h2 className="first-name">{autor.prezdivka}</h2>
-          </div>
-        </div>
-      </section>
-
-      {stav !== null && (
+    <PublicProfileView profile={autor} photoUrl={userPhotoUrl(autor)} reviews={reviews}>
+      {stav && (
         <div className="friend-actions">
           {(stav === 'NONE' || stav === 'RECEIVED') && (
             <form onSubmit={handleAdd}>
@@ -58,21 +53,6 @@ export default function ProfilePublicPage() {
           {stav === 'SENT' && <p className="friends-status">Žádost odeslána</p>}
         </div>
       )}
-
-      <section className="visits">
-        <h2 className="label">Recenze</h2>
-        {recenze.length === 0 ? (
-          <div>
-            <p>Tento uživatel zatím nenapsal žádné recenze.</p>
-          </div>
-        ) : (
-          <div className="cards-grid">
-            {recenze.map((r) => (
-              <ReviewListCard key={r.idObsahu} recenze={r} />
-            ))}
-          </div>
-        )}
-      </section>
-    </>
+    </PublicProfileView>
   )
 }

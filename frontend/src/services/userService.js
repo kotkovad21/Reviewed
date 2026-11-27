@@ -10,6 +10,8 @@ function toPublic(u) {
     krestniJmeno: u.krestniJmeno ?? 'Jméno',
     prijmeni: u.prijmeni ?? 'Příjmení',
     popisProfilu: u.popisProfilu ?? '',
+    maFotku: Boolean(u.profilovaFotkaId),
+    profilovaFotkaId: u.profilovaFotkaId ?? null,
     mesto: u.mesto ?? null,
     datumRegistrace: u.datumRegistrace,
   }

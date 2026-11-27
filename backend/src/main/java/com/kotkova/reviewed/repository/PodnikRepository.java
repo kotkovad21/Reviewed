@@ -15,6 +15,18 @@ public interface PodnikRepository extends JpaRepository<Podnik, Long> {
 
     List<Podnik> findTop3ByOrderByIdPodnikuDesc();
 
+    /**
+     * Doporučené podniky: jen ty s alespoň minRecenzi recenzemi (nesmazanými), od nejlepšího průměru;
+     * při shodě průměru vyhrává podnik s víc recenzemi, pak novější.
+     */
+    @Query(value = "SELECT p.* FROM PODNIKY p " +
+            "JOIN (SELECT ID_PODNIKU, MAX(PRUMERNE_HODNOCENI) AS PRUMER, MAX(POCET_RECENZI) AS POCET FROM VW_PODNIKY_STATS GROUP BY ID_PODNIKU) v " +
+            "ON p.ID_PODNIKU = v.ID_PODNIKU " +
+            "WHERE v.POCET >= :minRecenzi " +
+            "ORDER BY v.PRUMER DESC, v.POCET DESC, p.ID_PODNIKU DESC",
+            nativeQuery = true)
+    List<Podnik> najdiDoporucenePodniky(@Param("minRecenzi") int minRecenzi, Pageable pageable);
+
     @Query(value = "SELECT p.* FROM PODNIKY p " +
             "LEFT JOIN (SELECT ID_PODNIKU, MAX(PRUMERNE_HODNOCENI) as PRUMERNE_HODNOCENI, MAX(POCET_RECENZI) as POCET_RECENZI FROM VW_PODNIKY_STATS GROUP BY ID_PODNIKU) v ON p.ID_PODNIKU = v.ID_PODNIKU " +
             "WHERE (:typId IS NULL OR p.ID_TYPU_PODNIKU = :typId) " +

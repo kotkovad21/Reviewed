@@ -1,6 +1,6 @@
 import { beforeEach, describe, it, expect } from 'vitest'
 import { accept, areFriends, getReceivedRequests, getStatus, remove, sendRequest } from './friendsService'
-import { getReviews } from './dataService'
+import { getReviews } from './mockDataService'
 
 beforeEach(() => localStorage.clear())
 

@@ -1,13 +1,16 @@
 import { Link } from 'react-router-dom'
-import { fotkaUrl } from '../services/photoService.js'
+import { fotkaUrl, podnikFotkaUrl } from '../services/photoService.js'
 
-// Karta podniku v seznamu /places (původně fragments/placesLoad.html)
+// Karta podniku v seznamu /places (původně fragments/placesLoad.html).
+// Náhled: nejdřív profilová fotka podniku, jinak první fotka z recenzí, jinak ikona.
 export default function PlaceGridCard({ podnik: p }) {
   return (
     <article>
       <Link className="card" to={`/place/${p.idPodniku}`}>
         <div className="card-image-placeholder">
-          {p.idTitulniFotky !== null ? (
+          {p.profilovaFotka ? (
+            <img src={podnikFotkaUrl(p)} loading="lazy" alt="Náhled" />
+          ) : p.idTitulniFotky ? (
             <img src={fotkaUrl(p.idTitulniFotky)} loading="lazy" alt="Náhled" />
           ) : (
             <div className="fallback-icon">

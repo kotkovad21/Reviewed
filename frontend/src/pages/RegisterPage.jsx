@@ -15,7 +15,7 @@ export default function RegisterPage() {
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
     const validationErrors = validateRegister(form)
@@ -24,12 +24,18 @@ export default function RegisterPage() {
       return
     }
 
-    const result = register({ ...form, email: form.email.trim(), prezdivka: form.prezdivka.trim() })
-    if (!result.ok) {
-      setErrors(result.errors)
-      return
+    try {
+      const result = await register({
+        ...form, email: form.email.trim(), prezdivka: form.prezdivka.trim(),
+      })
+      if (!result.ok) {
+        setErrors(result.errors)
+        return
+      }
+      navigate('/login')
+    } catch {
+      setErrors({ email: 'Registrace se nezdařila, zkuste to prosím znovu.' })
     }
-    navigate('/login')
   }
 
   return (

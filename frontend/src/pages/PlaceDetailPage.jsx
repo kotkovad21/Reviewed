@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Link, useOutletContext, useParams } from 'react-router-dom'
+import AsyncState from '../components/AsyncState.jsx'
 import StarRating from '../components/StarRating.jsx'
 import { useAuth } from '../context/useAuth.js'
+import { useAsync } from '../hooks/useAsync.js'
 import { usePageStyles } from '../hooks/usePageStyles.js'
-import { getPlace, getReviewsForPlace } from '../services/dataService.js'
+import { getPlace, getReviewsForPlace, toggleSavedPlace } from '../services/dataService.js'
 import { fotkaUrl, podnikFotkaUrl } from '../services/photoService.js'
-import { isSaved, toggleSaved } from '../services/savedService.js'
 import placeCss from '../styles/place.css?inline'
 
 export default function PlaceDetailPage() {
@@ -15,19 +16,29 @@ export default function PlaceDetailPage() {
   const { showAuthModal } = useOutletContext()
   const { user } = useAuth()
   const viewerId = user ? user.idUzivatele : null
-  const [jeUlozen, setJeUlozen] = useState(() => (viewerId !== null ? isSaved(viewerId, placeId) : false))
+  // po kliknutí na "Uložit" se stav drží tady, jinak se bere ze stránky načtené z backendu
+  const [savedOverride, setSavedOverride] = useState({ placeId: null, value: false })
 
-  const podnik = getPlace(placeId, viewerId)
-  if (!podnik) return <p>Podnik nenalezen.</p>
+  const { data, loading, error } = useAsync(async () => {
+    const podnik = await getPlace(placeId, viewerId)
+    if (!podnik) return null
+    return { podnik, recenze: await getReviewsForPlace(placeId, viewerId) }
+  }, [placeId, viewerId])
 
-  const recenze = getReviewsForPlace(placeId, viewerId)
+  if (loading || error) return <AsyncState loading={loading} error={error} />
+  if (!data) return <p>Podnik nenalezen.</p>
+
+  const { podnik, recenze } = data
   const fotkyZRecenzi = recenze.flatMap((r) =>
     r.fotky.map((f) => ({ idFotky: f.idFotky, autor: r.autor }))
   )
 
-  const handleSave = (e) => {
+  const jeUlozen = savedOverride.placeId === placeId ? savedOverride.value : Boolean(podnik.ulozeno)
+
+  const handleSave = async (e) => {
     e.preventDefault()
-    setJeUlozen(toggleSaved(viewerId, podnik.idPodniku))
+    const value = await toggleSavedPlace(viewerId, podnik.idPodniku)
+    setSavedOverride({ placeId, value })
   }
 
   return (

@@ -1,17 +1,18 @@
 import { Link } from 'react-router-dom'
+import AsyncState from '../components/AsyncState.jsx'
 import ReviewSlider from '../components/ReviewSlider.jsx'
 import PlaceCard from '../components/PlaceCard.jsx'
 import { useAuth } from '../context/useAuth.js'
+import { useAsync } from '../hooks/useAsync.js'
 import { usePageStyles } from '../hooks/usePageStyles.js'
-import { getNewestPlaces, getRecentReviews } from '../services/dataService.js'
+import { getHome } from '../services/dataService.js'
 import homepageCss from '../styles/homepage.css?inline'
 
 export default function HomePage() {
   usePageStyles(homepageCss)
   const { user } = useAuth()
   const viewerId = user ? user.idUzivatele : null
-  const recenze = getRecentReviews(viewerId)
-  const podniky = getNewestPlaces(viewerId)
+  const { data, loading, error } = useAsync(() => getHome(viewerId), [viewerId])
 
   return (
     <>
@@ -27,20 +28,26 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="reviews-section">
-        <div className="reviews">
-          <h2>Nedávno nahrané recenze</h2>
-          <ReviewSlider recenze={recenze} />
-        </div>
-      </section>
+      <AsyncState loading={loading} error={error}>
+        {data && (
+          <>
+            <section className="reviews-section">
+              <div className="reviews">
+                <h2>Nedávno nahrané recenze</h2>
+                <ReviewSlider recenze={data.recenze} />
+              </div>
+            </section>
 
-      <section className="popular-section">
-        <h2>Doporučujeme</h2>
-        <div className="grid-cards-popular">
-          {podniky.map((p) => <PlaceCard key={p.idPodniku} podnik={p} />)}
-        </div>
-        <Link to="/places" className="popular-bottom">Prozkoumat další</Link>
-      </section>
+            <section className="popular-section">
+              <h2>Doporučujeme</h2>
+              <div className="grid-cards-popular">
+                {data.podniky.map((p) => <PlaceCard key={p.idPodniku} podnik={p} />)}
+              </div>
+              <Link to="/places" className="popular-bottom">Prozkoumat další</Link>
+            </section>
+          </>
+        )}
+      </AsyncState>
     </>
   )
 }

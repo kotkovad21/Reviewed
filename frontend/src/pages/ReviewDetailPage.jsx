@@ -1,8 +1,9 @@
-import { useReducer } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import AsyncState from '../components/AsyncState.jsx'
 import ReviewOwnerMenu from '../components/ReviewOwnerMenu.jsx'
 import StarRating from '../components/StarRating.jsx'
 import { useAuth } from '../context/useAuth.js'
+import { useAsync } from '../hooks/useAsync.js'
 import { usePageStyles } from '../hooks/usePageStyles.js'
 import { deleteReview, getReview, updateReviewVisibility } from '../services/dataService.js'
 import { fotkaUrl } from '../services/photoService.js'
@@ -15,23 +16,26 @@ export default function ReviewDetailPage() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const viewerId = user ? user.idUzivatele : null
-  const [, refresh] = useReducer((n) => n + 1, 0)
+  const { data: recenze, loading, error, reload } = useAsync(
+    () => getReview(Number(id), viewerId),
+    [id, viewerId]
+  )
 
-  const recenze = getReview(Number(id), viewerId)
+  if (loading || error) return <AsyncState loading={loading} error={error} />
   if (!recenze) return <p>Recenze nenalezena.</p>
 
   const jeMoje = viewerId !== null && viewerId === recenze.idAutora
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (window.confirm('Opravdu chcete tuto recenzi smazat?')) {
-      deleteReview(recenze.idObsahu)
+      await deleteReview(recenze.idObsahu)
       navigate('/reviews')
     }
   }
 
-  const handleVisibility = (idViditelnosti) => {
-    updateReviewVisibility(recenze.idObsahu, idViditelnosti)
-    refresh()
+  const handleVisibility = async (idViditelnosti) => {
+    await updateReviewVisibility(recenze.idObsahu, idViditelnosti)
+    reload()
     alert('Viditelnost uložena!')
   }
 

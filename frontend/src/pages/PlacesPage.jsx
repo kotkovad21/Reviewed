@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import AsyncState from '../components/AsyncState.jsx'
 import FilterBar from '../components/FilterBar.jsx'
 import PlaceGridCard from '../components/PlaceGridCard.jsx'
 import { useAuth } from '../context/useAuth.js'
 import { useListFilters } from '../hooks/useListFilters.js'
+import { useLookups } from '../hooks/useLookups.js'
 import { usePageStyles } from '../hooks/usePageStyles.js'
-import { getPlaces, getPlaceTypes, getTags, PAGE_SIZE } from '../services/dataService.js'
+import { usePagedList } from '../hooks/usePagedList.js'
+import { getPlaces } from '../services/dataService.js'
 import savedCss from '../styles/saved.css?inline'
 
 const ORDER_OPTIONS = [
@@ -13,40 +15,17 @@ const ORDER_OPTIONS = [
   { value: 'abc', label: 'Abecedně' },
 ]
 
-// Výsledky se po změně filtrů vytvoří znovu (key), takže se počet zobrazených karet vrátí na začátek.
-function PlacesResults({ places }) {
-  const [limit, setLimit] = useState(PAGE_SIZE)
-  const allShown = limit >= places.length
-
-  return (
-    <section className="saved-section">
-      <div id="recenze-container" className="cards-grid">
-        {places.slice(0, limit).map((p) => (
-          <PlaceGridCard key={p.idPodniku} podnik={p} />
-        ))}
-      </div>
-      <div className="load-more">
-        <button
-          id="load-more-btn"
-          className="load-more-button"
-          disabled={allShown}
-          style={allShown ? { opacity: 0.5, cursor: 'default' } : undefined}
-          onClick={() => setLimit(limit + PAGE_SIZE)}
-        >
-          {allShown ? 'Všechny podniky načteny' : 'Načíst další'}
-        </button>
-      </div>
-    </section>
-  )
-}
-
 export default function PlacesPage() {
   usePageStyles(savedCss)
   const { user } = useAuth()
+  const viewerId = user ? user.idUzivatele : null
   const filters = useListFilters('popular')
+  const lookups = useLookups()
 
-  const places = getPlaces(filters, user ? user.idUzivatele : null)
-  const resetKey = JSON.stringify([filters.order, filters.business, filters.tags])
+  const list = usePagedList(
+    (page) => getPlaces(filters, viewerId, page),
+    [filters.order, filters.business, filters.tags, viewerId]
+  )
 
   return (
     <div className="saved-container">
@@ -54,10 +33,30 @@ export default function PlacesPage() {
       <FilterBar
         filters={filters}
         orderOptions={ORDER_OPTIONS}
-        types={getPlaceTypes()}
-        allTags={getTags()}
+        types={lookups.typyPodniku}
+        allTags={lookups.stitky}
       />
-      <PlacesResults key={resetKey} places={places} />
+
+      <AsyncState loading={list.loading} error={list.error}>
+        <section className="saved-section">
+          <div id="recenze-container" className="cards-grid">
+            {list.items.map((p) => (
+              <PlaceGridCard key={p.idPodniku} podnik={p} />
+            ))}
+          </div>
+          <div className="load-more">
+            <button
+              id="load-more-btn"
+              className="load-more-button"
+              disabled={!list.hasMore || list.loadingMore}
+              style={!list.hasMore ? { opacity: 0.5, cursor: 'default' } : undefined}
+              onClick={list.loadMore}
+            >
+              {list.hasMore ? 'Načíst další' : 'Všechny podniky načteny'}
+            </button>
+          </div>
+        </section>
+      </AsyncState>
     </div>
   )
 }

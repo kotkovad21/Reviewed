@@ -52,6 +52,11 @@ public class UzivatelService {
         return uzivatelRepository.findByPrezdivkaContainingIgnoreCase(query);
     }
 
+    /** Uloží změny existujícího uživatele (profil, e-mail, heslo, město). */
+    public Uzivatel ulozUzivatele(Uzivatel u) {
+        return uzivatelRepository.save(u);
+    }
+
     public boolean existujeEmail(String email) {
         return uzivatelRepository.existsByEmail(email);
     }
