@@ -18,7 +18,10 @@ export default function HomePage() {
     <>
       <section className="about-us-section">
         <div className="about-us-stripe-solid">
-          <img className="about-us-stripe" src="/background_img.png" alt="food composition" />
+          <img
+            className="about-us-stripe" src="/background_img.webp" alt="food composition"
+            fetchPriority="high" decoding="async"
+          />
           <article className="about-us">
             <div className="about-us-text">
               <h2>Reviewed</h2>

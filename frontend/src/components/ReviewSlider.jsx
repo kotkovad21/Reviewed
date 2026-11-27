@@ -13,13 +13,14 @@ export default function ReviewSlider({ recenze }) {
 
   return (
     <div className="reviews-container">
-      <button className="arrow" id="prevBtn" onClick={() => scrollByCard(-1)}>
+      <button className="arrow" id="prevBtn" aria-label="Předchozí recenze" onClick={() => scrollByCard(-1)}>
         <span className="material-symbols-outlined">keyboard_arrow_left</span>
       </button>
       <div className="grid-cards-review" id="reviewsGrid" ref={gridRef}>
-        {recenze.map((r) => <ReviewCard key={r.idObsahu} recenze={r} />)}
+        {/* první dvě karty jsou hned vidět, jejich fotky se načítají okamžitě */}
+        {recenze.map((r, i) => <ReviewCard key={r.idObsahu} recenze={r} eager={i < 2} />)}
       </div>
-      <button className="arrow" id="nextBtn" onClick={() => scrollByCard(1)}>
+      <button className="arrow" id="nextBtn" aria-label="Další recenze" onClick={() => scrollByCard(1)}>
         <span className="material-symbols-outlined">keyboard_arrow_right</span>
       </button>
     </div>

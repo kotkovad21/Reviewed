@@ -1,7 +1,10 @@
+import { memo } from 'react'
 import { Link } from 'react-router-dom'
-import { fotkaUrl } from '../services/photoService.js'
+import { fotkaUrl, THUMB_WIDTH } from '../services/photoService.js'
 
-export default function ReviewCard({ recenze: r }) {
+// Karta recenze v posuvníku na úvodní stránce. memo: překreslí se jen při změně recenze.
+// eager: karta je hned vidět nahoře na stránce, její fotka se má načítat okamžitě (ne líně)
+function ReviewCard({ recenze: r, eager = false }) {
   const maFotku = r.fotky && r.fotky.length > 0
 
   return (
@@ -9,8 +12,10 @@ export default function ReviewCard({ recenze: r }) {
       <Link to={`/review/${r.idObsahu}`}>
         <div className="card-image-placeholder">
           {maFotku ? (
-            <img src={fotkaUrl(r.fotky[0].idFotky)} alt="Náhled recenze"
-                 style={{ width: '100%', height: 200, objectFit: 'cover' }} loading="lazy" />
+            <img src={fotkaUrl(r.fotky[0].idFotky, THUMB_WIDTH)} alt="Náhled recenze"
+                 style={{ width: '100%', height: 200, objectFit: 'cover' }}
+                 loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined}
+                 decoding="async" />
           ) : (
             <div style={{ width: '100%', height: 200, background: '#eee', display: 'flex',
                           alignItems: 'center', justifyContent: 'center' }}>
@@ -37,3 +42,5 @@ export default function ReviewCard({ recenze: r }) {
     </article>
   )
 }
+
+export default memo(ReviewCard)

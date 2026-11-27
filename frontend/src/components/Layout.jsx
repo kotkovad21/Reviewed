@@ -26,7 +26,9 @@ export default function Layout({ simpleHeader = false }) {
       ) : (
         <Header isAuthenticated={isAuthenticated} isAdmin={isAdmin} onRequireLogin={showAuthModal} />
       )}
-      <main>
+      {/* minHeight: než se načtou data, drží obsah vysoký jako okno, takže patička leží pod záhybem
+          a při načtení obsahu neposkočí (Lighthouse: Cumulative Layout Shift) */}
+      <main style={{ minHeight: '100vh' }}>
         <Outlet context={{ showAuthModal }} />
       </main>
       <Footer isAuthenticated={isAuthenticated} onRequireLogin={showAuthModal} />

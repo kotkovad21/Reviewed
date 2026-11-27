@@ -32,6 +32,7 @@ public class WebController {
     private final FotkaService fotkaService;
     private final PratelstviService pratelstviService;
     private final MestoService mestoService;
+    private final ImageResizer imageResizer;
 
     public WebController(PodnikService podnikService,
                          RecenzeService recenzeService,
@@ -41,7 +42,8 @@ public class WebController {
                          StitekService stitekService,
                          FotkaService fotkaService,
                          PratelstviService pratelstviService,
-                         MestoService mestoService) {
+                         MestoService mestoService,
+                         ImageResizer imageResizer) {
 
         this.podnikService = podnikService;
         this.recenzeService = recenzeService;
@@ -52,6 +54,7 @@ public class WebController {
         this.fotkaService = fotkaService;
         this.pratelstviService = pratelstviService;
         this.mestoService = mestoService;
+        this.imageResizer = imageResizer;
     }
 
     @GetMapping("/")
@@ -608,14 +611,24 @@ Pageable pageable = PageRequest.of(0, 12);
             return "redirect:/admin/addPlace";
         }
     }
+    // /image/podnik/{id}?w=480 vrátí profilovou fotku podniku zmenšenou na šířku 480 px, bez w originál
     @GetMapping("/image/podnik/{id}")
-    public ResponseEntity<byte[]> getProfilovaFotkaPodniku(@PathVariable Long id) {
+    public ResponseEntity<byte[]> getProfilovaFotkaPodniku(@PathVariable Long id,
+                                                           @RequestParam(value = "w", required = false) Integer w) {
         Podnik podnik = podnikService.ziskejPodnikPodleId(id);
 
         if (podnik != null && podnik.getProfilovaFotka() != null) {
+            byte[] fotka = podnik.getProfilovaFotka();
+            Integer sirka = imageResizer.normalizujSirku(w);
+            if (sirka != null) {
+                // v klíči je i velikost, aby se po případné výměně fotky nepoužila stará zmenšenina
+                fotka = imageResizer.zmensi("podnik-" + id + "-" + fotka.length, fotka, sirka);
+            }
+
             return ResponseEntity.ok()
                     .header(HttpHeaders.CONTENT_TYPE, "image/jpeg") // Nebo zjisti přesný typ
-                    .body(podnik.getProfilovaFotka());
+                    .cacheControl(org.springframework.http.CacheControl.maxAge(1, java.util.concurrent.TimeUnit.DAYS))
+                    .body(fotka);
         }
         return ResponseEntity.notFound().build();
     }

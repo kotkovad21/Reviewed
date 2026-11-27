@@ -3,6 +3,13 @@
 
 const KEY = (id) => `photo_${id}`
 
+// Šířky pro zmenšené fotky ze serveru (parametr ?w=). Server obrázek zmenší, takže karta o šířce
+// pár stovek pixelů nestahuje několikamegabajtový originál.
+export const THUMB_WIDTH = 480 // karty a náhledy
+export const DETAIL_WIDTH = 960 // velké fotky na detailu
+
+const withWidth = (url, width) => (width ? `${url}?w=${width}` : url)
+
 // Uloží fotku a vrátí její id
 export function savePhoto(dataUrl) {
   const id = Date.now() * 1000 + Math.floor(Math.random() * 1000)
@@ -10,11 +17,12 @@ export function savePhoto(dataUrl) {
   return id
 }
 
-export function fotkaUrl(id) {
+// width: požadovaná šířka (jen u fotek ze serveru, fotky z LocalStorage jsou už malé)
+export function fotkaUrl(id, width = null) {
   try {
-    return localStorage.getItem(KEY(id)) ?? `/image/fotka/${id}`
+    return localStorage.getItem(KEY(id)) ?? withWidth(`/image/fotka/${id}`, width)
   } catch {
-    return `/image/fotka/${id}`
+    return withWidth(`/image/fotka/${id}`, width)
   }
 }
 
@@ -30,8 +38,8 @@ export function userPhotoUrl(user, version = null) {
 
 // Profilová fotka podniku: nově přidaný podnik má id fotky v LocalStorage (profilovaFotkaId),
 // ostatní se načítají ze Springu.
-export function podnikFotkaUrl(podnik) {
+export function podnikFotkaUrl(podnik, width = null) {
   return podnik.profilovaFotkaId
     ? fotkaUrl(podnik.profilovaFotkaId)
-    : `/image/podnik/${podnik.idPodniku}`
+    : withWidth(`/image/podnik/${podnik.idPodniku}`, width)
 }

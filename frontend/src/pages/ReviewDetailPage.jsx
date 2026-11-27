@@ -6,7 +6,7 @@ import { useAuth } from '../context/useAuth.js'
 import { useAsync } from '../hooks/useAsync.js'
 import { usePageStyles } from '../hooks/usePageStyles.js'
 import { deleteReview, getReview, updateReviewVisibility } from '../services/dataService.js'
-import { fotkaUrl } from '../services/photoService.js'
+import { DETAIL_WIDTH, fotkaUrl } from '../services/photoService.js'
 import reviewCss from '../styles/review.css?inline'
 import { formatDate } from '../utils/formatDate.js'
 
@@ -127,9 +127,10 @@ export default function ReviewDetailPage() {
                 <img
                   key={f.idFotky}
                   className="image-small"
-                  src={fotkaUrl(f.idFotky)}
+                  src={fotkaUrl(f.idFotky, DETAIL_WIDTH)}
                   alt="Fotka z recenze"
                   loading="lazy"
+                  decoding="async"
                 />
               ))}
             </div>

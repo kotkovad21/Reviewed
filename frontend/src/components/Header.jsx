@@ -44,6 +44,7 @@ export default function Header({ isAuthenticated, isAdmin, onRequireLogin }) {
           )}
 
           <button id="menu-toggle" type="button" className="icon-button"
+                  aria-label="Menu" aria-expanded={menuOpen}
                   onClick={() => setMenuOpen(!menuOpen)}>
             <span className="material-symbols-outlined">menu</span>
           </button>

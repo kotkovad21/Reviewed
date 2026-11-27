@@ -1,15 +1,22 @@
+import { memo } from 'react'
 import { Link } from 'react-router-dom'
 import StarRating from './StarRating.jsx'
-import { fotkaUrl } from '../services/photoService.js'
+import { fotkaUrl, THUMB_WIDTH } from '../services/photoService.js'
 
-// Karta recenze v seznamu /reviews (původně fragments/visitsLoad.html)
-export default function ReviewListCard({ recenze: r, zobrazitAutora = false }) {
+// Karta recenze v seznamu /reviews (původně fragments/visitsLoad.html).
+// memo: karta se překreslí jen když se změní recenze.
+// eager: karta je hned vidět nahoře na stránce, její fotka se má načítat okamžitě (ne líně)
+function ReviewListCard({ recenze: r, zobrazitAutora = false, eager = false }) {
   return (
     <article className="card">
       <Link to={`/review/${r.idObsahu}`}>
         <div className="card-image-placeholder">
           {r.idTitulniFotky !== null ? (
-            <img src={fotkaUrl(r.idTitulniFotky)} alt="Náhled recenze" loading="lazy" />
+            <img
+              src={fotkaUrl(r.idTitulniFotky, THUMB_WIDTH)} alt="Náhled recenze"
+              loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined}
+              decoding="async"
+            />
           ) : (
             <div className="fallback-box">
               <span className="material-symbols-outlined">image</span>
@@ -31,3 +38,5 @@ export default function ReviewListCard({ recenze: r, zobrazitAutora = false }) {
     </article>
   )
 }
+
+export default memo(ReviewListCard)

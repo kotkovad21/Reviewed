@@ -92,12 +92,13 @@ describe('náhled podniku v seznamu', () => {
 
   it('zobrazí profilovou fotku podniku', () => {
     wrap({ idPodniku: 47, nazev: 'S fotkou', popis: '', profilovaFotka: true, idTitulniFotky: null })
-    expect(screen.getByRole('img', { name: 'Náhled' })).toHaveAttribute('src', '/image/podnik/47')
+    // karta si žádá zmenšenou fotku (480 px), ne několikamegabajtový originál
+    expect(screen.getByRole('img', { name: 'Náhled' })).toHaveAttribute('src', '/image/podnik/47?w=480')
   })
 
   it('bez profilové fotky zobrazí fotku z recenze', () => {
     wrap({ idPodniku: 5, nazev: 'Z recenze', popis: '', profilovaFotka: false, idTitulniFotky: 31 })
-    expect(screen.getByRole('img', { name: 'Náhled' })).toHaveAttribute('src', '/image/fotka/31')
+    expect(screen.getByRole('img', { name: 'Náhled' })).toHaveAttribute('src', '/image/fotka/31?w=480')
   })
 
   it('bez jakékoli fotky zobrazí ikonu', () => {

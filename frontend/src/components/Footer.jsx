@@ -34,7 +34,7 @@ export default function Footer({ isAuthenticated, onRequireLogin }) {
           </ul>
         </div>
         <div>
-          <img src="/footer_img.png" alt="food illustration" />
+          <img src="/footer_img.webp" alt="food illustration" loading="lazy" decoding="async" />
         </div>
       </div>
 

@@ -40,8 +40,8 @@ export default function PlacesPage() {
       <AsyncState loading={list.loading} error={list.error}>
         <section className="saved-section">
           <div id="recenze-container" className="cards-grid">
-            {list.items.map((p) => (
-              <PlaceGridCard key={p.idPodniku} podnik={p} />
+            {list.items.map((p, i) => (
+              <PlaceGridCard key={p.idPodniku} podnik={p} eager={i < 4} />
             ))}
           </div>
           <div className="load-more">

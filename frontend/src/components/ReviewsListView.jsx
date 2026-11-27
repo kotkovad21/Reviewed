@@ -33,8 +33,8 @@ export default function ReviewsListView({ title, onlyMine = false, zobrazitAutor
       <AsyncState loading={list.loading} error={list.error}>
         <section className="visits">
           <div id="recenze-container" className="cards-grid">
-            {list.items.map((r) => (
-              <ReviewListCard key={r.idObsahu} recenze={r} zobrazitAutora={zobrazitAutora} />
+            {list.items.map((r, i) => (
+              <ReviewListCard key={r.idObsahu} recenze={r} zobrazitAutora={zobrazitAutora} eager={i < 4} />
             ))}
           </div>
 

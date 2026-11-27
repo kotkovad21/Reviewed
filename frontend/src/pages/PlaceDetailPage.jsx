@@ -6,7 +6,7 @@ import { useAuth } from '../context/useAuth.js'
 import { useAsync } from '../hooks/useAsync.js'
 import { usePageStyles } from '../hooks/usePageStyles.js'
 import { getPlace, getReviewsForPlace, toggleSavedPlace } from '../services/dataService.js'
-import { fotkaUrl, podnikFotkaUrl } from '../services/photoService.js'
+import { fotkaUrl, podnikFotkaUrl, THUMB_WIDTH } from '../services/photoService.js'
 import placeCss from '../styles/place.css?inline'
 
 export default function PlaceDetailPage() {
@@ -115,7 +115,10 @@ export default function PlaceDetailPage() {
           <div className="photos">
             {podnik.profilovaFotka && (
               <div className="photo">
-                <img src={podnikFotkaUrl(podnik)} alt="Profilová fotka podniku" loading="lazy" />
+                <img
+                  src={podnikFotkaUrl(podnik, THUMB_WIDTH)} alt="Profilová fotka podniku"
+                  loading="lazy" decoding="async"
+                />
                 <div className="author-row">
                   <p>Autor:</p>
                   <h4>Majitel podniku</h4>
@@ -125,7 +128,10 @@ export default function PlaceDetailPage() {
 
             {fotkyZRecenzi.map((f) => (
               <div className="photo" key={f.idFotky}>
-                <img src={fotkaUrl(f.idFotky)} alt="Fotka z recenze" loading="lazy" />
+                <img
+                  src={fotkaUrl(f.idFotky, THUMB_WIDTH)} alt="Fotka z recenze"
+                  loading="lazy" decoding="async"
+                />
                 <div className="author-row">
                   <p>Autor:</p>
                   <h4>{f.autor || 'Anonym'}</h4>
@@ -137,7 +143,8 @@ export default function PlaceDetailPage() {
       )}
 
       <section className="reviews-section">
-        <h3 className="label">Recenze</h3>
+        {/* h2 (ne h3), aby nadpisy na stránce šly popořadě; vzhled určuje třída label */}
+        <h2 className="label">Recenze</h2>
 
         {recenze.length === 0 && (
           <div className="no-reviews">
@@ -167,7 +174,10 @@ export default function PlaceDetailPage() {
                 <Link to={`/review/${r.idObsahu}`}>
                   <div className="card-image-placeholder">
                     {r.fotky.length > 0 ? (
-                      <img src={fotkaUrl(r.fotky[0].idFotky)} alt="Náhled recenze" loading="lazy" />
+                      <img
+                        src={fotkaUrl(r.fotky[0].idFotky, THUMB_WIDTH)} alt="Náhled recenze"
+                        loading="lazy" decoding="async"
+                      />
                     ) : (
                       <div
                         style={{

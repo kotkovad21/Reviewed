@@ -12,6 +12,8 @@ export default function FilterBar({ filters, orderOptions, types, allTags }) {
           <button
             className="filters-button"
             type="button"
+            aria-label="Filtrovat podle štítků"
+            aria-expanded={menuOpen}
             onClick={() => setMenuOpen(!menuOpen)}
           >
             <span className="material-symbols-outlined">filter_list</span>
@@ -33,13 +35,19 @@ export default function FilterBar({ filters, orderOptions, types, allTags }) {
           </div>
         </div>
 
-        <select name="order" value={filters.order} onChange={(e) => filters.setOrder(e.target.value)}>
+        <select
+          name="order" aria-label="Řazení" value={filters.order}
+          onChange={(e) => filters.setOrder(e.target.value)}
+        >
           {orderOptions.map((o) => (
             <option key={o.value} value={o.value}>{o.label}</option>
           ))}
         </select>
 
-        <select name="business" value={filters.business} onChange={(e) => filters.setBusiness(e.target.value)}>
+        <select
+          name="business" aria-label="Typ podniku" value={filters.business}
+          onChange={(e) => filters.setBusiness(e.target.value)}
+        >
           <option value="all">všechny typy</option>
           {types.map((typ) => (
             <option key={typ.idTypuPodniku} value={String(typ.idTypuPodniku)}>{typ.nazev}</option>
@@ -49,7 +57,10 @@ export default function FilterBar({ filters, orderOptions, types, allTags }) {
         {filters.tags.map((tag) => (
           <div className="filter" key={tag}>
             <p className="filter-name">{tag}</p>
-            <button className="filter-remove" type="button" onClick={() => filters.removeTag(tag)}>
+            <button
+              className="filter-remove" type="button" aria-label={`Odebrat filtr ${tag}`}
+              onClick={() => filters.removeTag(tag)}
+            >
               <span className="material-symbols-outlined">close</span>
             </button>
           </div>
