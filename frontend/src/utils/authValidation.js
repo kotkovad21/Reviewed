@@ -1,0 +1,16 @@
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+export function validateLogin({ username, password }) {
+  const errors = {}
+  if (!username.trim()) errors.username = 'Zadejte e-mail.'
+  if (!password) errors.password = 'Zadejte heslo.'
+  return errors
+}
+
+export function validateRegister({ email, prezdivka, heslo }) {
+  const errors = {}
+  if (!EMAIL_RE.test(email.trim())) errors.email = 'Zadejte platný e-mail.'
+  if (prezdivka.trim().length < 3) errors.prezdivka = 'Přezdívka musí mít alespoň 3 znaky.'
+  if (heslo.length < 6) errors.heslo = 'Heslo musí mít alespoň 6 znaků.'
+  return errors
+}

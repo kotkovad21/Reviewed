@@ -1,0 +1,325 @@
+:root {
+  --white-color: #FFE4E4;
+  --lighter-color: #feabab;
+  --light-color: #e16162;
+  --middle-color: #cc2b52;
+  --dark-color: #af1740;
+  --darker-color: #740938;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  min-height: 100vh;
+}
+
+header {
+  background-color: var(--lighter-color);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 5px solid var(--light-color);
+}
+
+.nav-first {
+  padding: 1rem;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+}
+.logo {
+  color: var(--dark-color);
+  background-color: var(--white-color);
+  font-size: 1.5rem;
+  font-weight: 900;
+  border: 4px solid var(--darker-color);
+  box-shadow: 5px 5px 0px var(--middle-color);
+  border-radius: 10px;
+  padding: 0.3rem 1.5rem;
+  text-decoration: none;
+  display: inline-block;
+  transition: transform 0.2s;
+}
+
+.logo:hover {
+  transform: scale(1.02);
+}
+
+.page-name {
+  flex-grow: 1;
+  text-align: center;
+  color: var(--middle-color);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.nav-explore {
+  gap: 1rem;
+  display: flex;
+  margin-left: auto;
+}
+
+.nav-explore a {
+  text-decoration: none;
+  color: var(--dark-color);
+  font-size: 1.7rem;
+  font-weight: 600;
+  transition: color 0.3s ease;
+  margin-top: 0.5rem;
+}
+
+.nav-explore a:hover {
+  color: var(--darker-color);
+}
+
+.nav-icons {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-icons span {
+  background-color: var(--white-color);
+  font-size: 1.8rem;
+  color: var(--dark-color);
+  border-radius: 10px;
+  border: 4px solid var(--darker-color);
+  box-shadow: 5px 5px 0px var(--middle-color);
+  padding: 0.2rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nav-icons a {
+  text-decoration: none;
+}
+.nav-link {
+    color: var(--darker-color);
+    background-color: var(--white-color);
+    text-decoration: none;
+    margin: auto;
+    text-align: center;
+    border: 4px solid var(--darker-color);
+    box-shadow: 5px 5px 0px var(--middle-color);
+    border-radius: 10px;
+    font-size: 1.3rem;
+    font-weight: 600;
+    transition: transform 0.2s;
+    padding: 0.2rem;
+}
+.nav-icons span:active,
+.icon-button:active span {
+  transform: translate(2px, 2px);
+  box-shadow: 3px 3px 0px var(--middle-color);
+}
+/* --- ADMIN DROPDOWN (využívá existující .nav-link) --- */
+
+.admin-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+/* Rozbalovací box schovaný pod tlačítkem */
+.admin-dropdown-content {
+  display: none;
+  position: absolute;
+  right: 0;
+  background-color: var(--white-color);
+  min-width: 180px;
+  box-shadow: 5px 5px 0px var(--middle-color);
+  border: 4px solid var(--darker-color);
+  border-radius: 10px;
+  z-index: 1000;
+  top: 100%; /* Změněno ze 115% na 100%, aby navazovalo bez mezery */
+    padding-top: 5px;
+  overflow: hidden;
+}
+
+/* Odkazy uvnitř rozbalovacího menu (drží styl tvých tlačítek) */
+.admin-dropdown-content a {
+  color: var(--darker-color);
+  background-color: var(--white-color);
+  padding: 0.6rem 1rem;
+  text-decoration: none;
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  text-align: left;
+}
+
+/* Hover efekt uvnitř menu */
+.admin-dropdown-content a:hover {
+  background-color: var(--lighter-color);
+}
+
+/* Zobrazení menu po najetí myši */
+.admin-dropdown:hover .admin-dropdown-content {
+  display: block;
+}
+.icon-button {
+  border: 0;
+  background-color: transparent;
+  cursor: pointer;
+}
+
+.nav-second {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease-in-out;
+}
+
+.nav-second.open {
+  max-height: 5rem;
+}
+
+.nav-drop {
+  background-color: var(--lighter-color);
+  padding: 1rem;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  max-width: 100%;
+  margin: auto;
+}
+
+.nav-drop a{
+  color: var(--darker-color);
+  background-color: var(--white-color);
+  text-decoration: none;
+  margin: auto;
+  text-align: center;
+  border: 4px solid var(--darker-color);
+  box-shadow: 5px 5px 0px var(--middle-color);
+  border-radius: 10px;
+  padding: 0.3rem 0.5rem 0.7rem 0.5rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+  transition: transform 0.2s;
+}
+
+.nav-drop a:hover {
+  transform: scale(1.05);
+}
+
+.nav-drop .material-symbols-outlined {
+  transform: translate(-0, 0.3rem);
+}
+/* --- ADMIN DROPDOWN FIX --- */
+
+.nav-drop .dropdown {
+  list-style: none;
+  position: relative;
+  display: inline-block;
+  margin: auto;
+}
+
+/* Hlavní tlačítko v menu dědí vzhled .nav-drop a díky třídě */
+.nav-drop .dropdown > a.nav-drop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+}
+
+/* Rozbalovací box */
+.nav-drop .dropdown-content {
+  display: none;
+  position: absolute;
+  background-color: var(--white-color);
+  min-width: 180px;
+  box-shadow: 5px 5px 0px var(--middle-color);
+  border: 4px solid var(--darker-color);
+  border-radius: 10px;
+  z-index: 1000;
+  top: 110%;
+  left: 0;
+  overflow: hidden;
+}
+
+/* Položky uvnitř rozbalovacího menu */
+.nav-drop .dropdown-content a {
+  color: var(--darker-color);
+  background-color: var(--white-color);
+  padding: 0.6rem 1rem;
+  text-decoration: none;
+  display: block;
+  font-size: 1.1rem;
+  font-weight: 600;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  text-align: left;
+  margin: 0;
+}
+
+/* Hover efekt pro položky v menu */
+.nav-drop .dropdown-content a:hover {
+  background-color: var(--lighter-color);
+  transform: none;
+}
+
+/* Zobrazení po najetí myši */
+.nav-drop .dropdown:hover .dropdown-content {
+  display: block;
+}
+.section-title {
+    text-align: center;
+    padding: 3rem 0;
+    font-size: 2.5rem;
+    color: var(--dark-color);
+}
+@media (max-width: 900px) {
+  .nav-explore {
+    display: none;
+  }
+  h1 {
+    text-align: center;
+    margin: 0;
+    flex-grow: 1;
+  }
+  .nav-second {
+    display: block;
+    max-height: 0;
+  }
+
+  .nav-drop {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .logo {
+    padding: 0.3rem 0.8rem;
+    font-size: 1.25rem;
+  }
+  h1 {
+    font-size: 1.25rem;
+  }
+  .nav-drop {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+  .nav-drop a {
+    justify-content: center;
+    width: 100%;
+  }
+  .nav-second.open {
+    max-height: 500px;
+  }
+}
+

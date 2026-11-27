@@ -1,0 +1,46 @@
+import { Link } from 'react-router-dom'
+import ReviewSlider from '../components/ReviewSlider.jsx'
+import PlaceCard from '../components/PlaceCard.jsx'
+import { useAuth } from '../context/useAuth.js'
+import { usePageStyles } from '../hooks/usePageStyles.js'
+import { getRecentReviews, getRecommendedPlaces } from '../services/dataService.js'
+import homepageCss from '../styles/homepage.css?inline'
+
+export default function HomePage() {
+  usePageStyles(homepageCss)
+  const { user } = useAuth()
+  const viewerId = user ? user.idUzivatele : null
+  const recenze = getRecentReviews(viewerId)
+  const podniky = getRecommendedPlaces(viewerId)
+
+  return (
+    <>
+      <section className="about-us-section">
+        <div className="about-us-stripe-solid">
+          <img className="about-us-stripe" src="/background_img.png" alt="food composition" />
+          <article className="about-us">
+            <div className="about-us-text">
+              <h2>Reviewed</h2>
+              <p>Your culinary journey, recorded.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section className="reviews-section">
+        <div className="reviews">
+          <h2>Nedávno nahrané recenze</h2>
+          <ReviewSlider recenze={recenze} />
+        </div>
+      </section>
+
+      <section className="popular-section">
+        <h2>Doporučujeme</h2>
+        <div className="grid-cards-popular">
+          {podniky.map((p) => <PlaceCard key={p.idPodniku} podnik={p} />)}
+        </div>
+        <Link to="/places" className="popular-bottom">Prozkoumat další</Link>
+      </section>
+    </>
+  )
+}
