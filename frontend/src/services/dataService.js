@@ -133,8 +133,11 @@ export function getPlacesByIds(ids, viewerId = null) {
   return ids.map((id) => places.find((p) => p.idPodniku === id)).filter(Boolean)
 }
 
-export const getRecommendedPlaces =(viewerId = null, count = 4) =>
-  getPlaces({ order: 'popular' }, viewerId).slice(0, count)
+// Sekce "Doporučujeme" na úvodní stránce: 3 nejnovější podniky (ve Springu findTop3ByOrderByIdPodnikuDesc)
+export const getNewestPlaces = (viewerId = null, count = 3) =>
+  getPlaces({}, viewerId)
+    .sort((a, b) => b.idPodniku - a.idPodniku)
+    .slice(0, count)
 
 // ---------- recenze ----------
 

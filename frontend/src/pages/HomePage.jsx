@@ -3,7 +3,7 @@ import ReviewSlider from '../components/ReviewSlider.jsx'
 import PlaceCard from '../components/PlaceCard.jsx'
 import { useAuth } from '../context/useAuth.js'
 import { usePageStyles } from '../hooks/usePageStyles.js'
-import { getRecentReviews, getRecommendedPlaces } from '../services/dataService.js'
+import { getNewestPlaces, getRecentReviews } from '../services/dataService.js'
 import homepageCss from '../styles/homepage.css?inline'
 
 export default function HomePage() {
@@ -11,7 +11,7 @@ export default function HomePage() {
   const { user } = useAuth()
   const viewerId = user ? user.idUzivatele : null
   const recenze = getRecentReviews(viewerId)
-  const podniky = getRecommendedPlaces(viewerId)
+  const podniky = getNewestPlaces(viewerId)
 
   return (
     <>
