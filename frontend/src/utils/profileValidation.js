@@ -1,24 +1,27 @@
-// Validace úprav profilu a účtu. Stejná pravidla jako na backendu (ProfileApiController) a v databázi
-// (délky sloupců: přezdívka 40, jména 120, popis 160, e-mail 80, heslo 80).
+// Validace úprav profilu a účtu. Stejná pravidla jako na backendu (ProfileApiController) a v databázi.
+// Limity jsou skutečné délky sloupců tabulky UZIVATELE ve znacích: přezdívka 10, jména 30, popis 40, e-mail 20.
 import { passwordError } from './passwordRules.js'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-export const NICKNAME_MAX = 40
-export const BIO_MAX = 160
+export const NICKNAME_MIN = 3
+export const NICKNAME_MAX = 10
+export const NAME_MAX = 30
+export const BIO_MAX = 40
+export const EMAIL_MAX = 20
 
 export function validateProfile({ prezdivka, krestniJmeno, prijmeni, popisProfilu }) {
   const errors = {}
   const nick = (prezdivka ?? '').trim()
 
-  if (nick.length < 3 || nick.length > NICKNAME_MAX) {
-    errors.prezdivka = `Přezdívka musí mít 3 až ${NICKNAME_MAX} znaků.`
+  if (nick.length < NICKNAME_MIN || nick.length > NICKNAME_MAX) {
+    errors.prezdivka = `Přezdívka musí mít ${NICKNAME_MIN} až ${NICKNAME_MAX} znaků.`
   }
-  if (!(krestniJmeno ?? '').trim() || krestniJmeno.length > 120) {
-    errors.krestniJmeno = 'Zadejte křestní jméno (nejvýše 120 znaků).'
+  if (!(krestniJmeno ?? '').trim() || krestniJmeno.trim().length > NAME_MAX) {
+    errors.krestniJmeno = `Zadejte křestní jméno (nejvýše ${NAME_MAX} znaků).`
   }
-  if (!(prijmeni ?? '').trim() || prijmeni.length > 120) {
-    errors.prijmeni = 'Zadejte příjmení (nejvýše 120 znaků).'
+  if (!(prijmeni ?? '').trim() || prijmeni.trim().length > NAME_MAX) {
+    errors.prijmeni = `Zadejte příjmení (nejvýše ${NAME_MAX} znaků).`
   }
   if ((popisProfilu ?? '').trim().length > BIO_MAX) {
     errors.popisProfilu = `Popis může mít nejvýše ${BIO_MAX} znaků.`
@@ -30,8 +33,8 @@ export function validateEmailChange({ email, heslo }) {
   const errors = {}
   const value = (email ?? '').trim()
 
-  if (!EMAIL_RE.test(value) || value.length > 80) {
-    errors.email = 'Zadejte platný e-mail (nejvýše 80 znaků).'
+  if (!EMAIL_RE.test(value) || value.length > EMAIL_MAX) {
+    errors.email = `Zadejte platný e-mail (nejvýše ${EMAIL_MAX} znaků).`
   }
   if (!heslo) errors.heslo = 'Zadejte své heslo.'
   return errors

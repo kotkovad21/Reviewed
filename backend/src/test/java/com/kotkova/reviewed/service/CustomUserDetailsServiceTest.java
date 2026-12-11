@@ -6,6 +6,7 @@ import com.kotkova.reviewed.model.Uzivatel;
 import com.kotkova.reviewed.repository.UzivatelRepository;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -79,6 +80,18 @@ class CustomUserDetailsServiceTest {
 
         verify(repository, never()).save(any());
         assertEquals("123", u.getHeslo());
+    }
+
+    @Test
+    void kdyzSeHashNevejdeDoSloupce_prihlaseniPresto_projde() {
+        // sloupec HESLO měl v databázi 20 znaků, hash má 68: uložení selže, ale přihlášení nesmí
+        uzivatel("123");
+        when(repository.save(any())).thenThrow(new DataIntegrityViolationException("ORA-12899: hodnota je příliš velká"));
+
+        Authentication auth = prihlas("123");
+
+        assertTrue(auth.isAuthenticated());
+        verify(repository).save(any());
     }
 
     @Test

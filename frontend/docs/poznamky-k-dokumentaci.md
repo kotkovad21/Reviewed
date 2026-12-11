@@ -110,13 +110,17 @@ npx lighthouse http://localhost:4173/ --output=html --output-path=lighthouse-hom
 
 ## 3b. Zabezpečení hesel a tajných údajů
 
-- **Hesla uživatelů:** ukládají se jako BCrypt hash (`{bcrypt}` + 60 znaků, vejde se do sloupce `HESLO`, který má
-  80 znaků). Dřív byla v databázi v čistém textu (`NoOpPasswordEncoder`).
+- **Hesla uživatelů:** ukládají se jako BCrypt hash (`{bcrypt}` + 60 znaků = 68). Dřív byla v databázi v čistém
+  textu (`NoOpPasswordEncoder`). Sloupec `UZIVATELE.HESLO` měl jen 20 znaků, proto byl zvětšen na
+  `VARCHAR2(100 CHAR)` (jen zvětšení, data se nezměnila). Při startu to hlídá `PasswordColumnCheck`.
+- **Limity polí podle databáze** (Oracle v `DATA_LENGTH` uvádí bajty, skutečné znaky jsou `CHAR_LENGTH`):
+  přezdívka 3 až 10, jména do 30, popis profilu do 40, e-mail do 20 znaků. Stejné limity má frontend
+  (`profileValidation.js`, `authValidation.js`) i backend.
 - **Přechod bez výpadku:** `DelegatingPasswordEncoder` ověří i staré heslo v čistém textu (nikdo se nezamkne)
   a `CustomUserDetailsService.updatePassword` ho po úspěšném přihlášení automaticky přehashuje.
 - **Jednorázová migrace všech hesel:** `PasswordMigrationRunner`, spouští se jen vlastností
   `--app.migrate-passwords=dry` (jen výpis) nebo `=run` (záloha do `hesla-zaloha-*.csv`, pak přehashování
-  s kontrolou každého hashe). Zjištěno `dry`: 24 uživatelů, všech 24 ke změně.
+  s kontrolou každého hashe). Provedeno: 24 uživatelů, všech 24 přehashováno.
 - **Jedno místo kódování:** hashování je v `UzivatelService.registrujNovehoUzivatele` (registrace ve Spring
   formuláři i v API) a v `ProfileApiController` (změna hesla). Heslo se nikdy nevrací z API.
 - **Délka hesla:** BCrypt bere nejvýše 72 bajtů, proto 6 znaků až 72 bajtů (znak s diakritikou je 2 bajty),
@@ -124,7 +128,7 @@ npx lighthouse http://localhost:4173/ --output=html --output-path=lighthouse-hom
 - **Přihlašovací údaje k databázi** už nejsou v `application.properties`, ale v `application-local.properties`
   (je v `.gitignore`, vzor je `application-local.properties.example`) nebo v proměnných prostředí
   `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
-- **Testy:** `PasswordEncoderTest` (7), `CustomUserDetailsServiceTest` (4, přehashování při přihlášení),
+- **Testy:** `PasswordEncoderTest` (7), `CustomUserDetailsServiceTest` (5, přehashování při přihlášení i když se hash nevejde do sloupce),
   `passwordRules.test.js` (5).
 - **Známé omezení:** CSRF je vypnuté jen pro `/api/**` (REST API se session cookie přes proxy ze stejné adresy).
   Staré heslo k databázi zůstává v historii Gitu (v dřívějších commitech), proto je rozumné ho změnit.

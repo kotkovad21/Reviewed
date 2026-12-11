@@ -5,6 +5,7 @@ import {
 } from './accountService'
 import { getReviewsByAuthor } from './dataService'
 import { userPhotoUrl } from './photoService'
+import { validateRegister } from '../utils/authValidation'
 import {
   validateEmailChange, validatePasswordChange, validateProfile,
 } from '../utils/profileValidation'
@@ -135,6 +136,38 @@ describe('adresa fotky uživatele', () => {
     expect(userPhotoUrl({ idUzivatele: 3, maFotku: false })).toBe('/default_pfp.png')
     expect(userPhotoUrl({ idUzivatele: 3, maFotku: true })).toBe('/image/uzivatel/3')
     expect(userPhotoUrl({ idUzivatele: 3, maFotku: true }, 123)).toBe('/image/uzivatel/3?v=123')
+  })
+})
+
+describe('limity podle sloupců v databázi', () => {
+  // UZIVATELE: přezdívka 10, jména 30, popis 40, e-mail 20 znaků (Oracle uvádí bajty, tedy 4× víc)
+  it('přezdívka má 3 až 10 znaků', () => {
+    expect(validateProfile({ ...PROFILE, prezdivka: 'abc' }).prezdivka).toBeUndefined()
+    expect(validateProfile({ ...PROFILE, prezdivka: 'x'.repeat(10) }).prezdivka).toBeUndefined()
+    expect(validateProfile({ ...PROFILE, prezdivka: 'x'.repeat(11) }).prezdivka).toBeDefined()
+  })
+
+  it('jména mají nejvýše 30 znaků, popis nejvýše 40', () => {
+    expect(validateProfile({ ...PROFILE, krestniJmeno: 'x'.repeat(30) }).krestniJmeno).toBeUndefined()
+    expect(validateProfile({ ...PROFILE, krestniJmeno: 'x'.repeat(31) }).krestniJmeno).toBeDefined()
+    expect(validateProfile({ ...PROFILE, prijmeni: 'x'.repeat(31) }).prijmeni).toBeDefined()
+    expect(validateProfile({ ...PROFILE, popisProfilu: 'x'.repeat(40) }).popisProfilu).toBeUndefined()
+    expect(validateProfile({ ...PROFILE, popisProfilu: 'x'.repeat(41) }).popisProfilu).toBeDefined()
+  })
+
+  it('e-mail má nejvýše 20 znaků při změně i při registraci', () => {
+    const dvacet = 'a'.repeat(10) + '@email.cz' // 19 znaků
+    const jedenadvacet = 'a'.repeat(12) + '@email.cz' // 21 znaků
+    expect(validateEmailChange({ email: dvacet, heslo: 'x' }).email).toBeUndefined()
+    expect(validateEmailChange({ email: jedenadvacet, heslo: 'x' }).email).toBeDefined()
+    expect(validateRegister({ email: jedenadvacet, prezdivka: 'dani', heslo: 'tajne123' }).email).toBeDefined()
+  })
+
+  it('přezdívka při registraci má také nejvýše 10 znaků', () => {
+    expect(validateRegister({ email: 'a@b.cz', prezdivka: 'x'.repeat(11), heslo: 'tajne123' }).prezdivka)
+      .toBeDefined()
+    expect(validateRegister({ email: 'a@b.cz', prezdivka: 'x'.repeat(10), heslo: 'tajne123' }).prezdivka)
+      .toBeUndefined()
   })
 })
 

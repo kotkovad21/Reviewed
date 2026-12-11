@@ -9,7 +9,7 @@ import { userPhotoUrl } from '../services/photoService.js'
 import '../styles/profileEdit.css'
 import { compressImage } from '../utils/imageUtils.js'
 import {
-  BIO_MAX, NICKNAME_MAX, validateEmailChange, validatePasswordChange, validateProfile,
+  BIO_MAX, EMAIL_MAX, NAME_MAX, NICKNAME_MAX, validateEmailChange, validatePasswordChange, validateProfile,
 } from '../utils/profileValidation.js'
 
 // ---------- společný rámec okna ----------
@@ -153,14 +153,14 @@ export function NameDialog({ user, onClose, onSaved }) {
       <div>
         <label htmlFor="dlg-krestni">Křestní jméno</label>
         <input
-          id="dlg-krestni" type="text" value={krestniJmeno} maxLength={120}
+          id="dlg-krestni" type="text" value={krestniJmeno} maxLength={NAME_MAX}
           onChange={(e) => setKrestniJmeno(e.target.value)} autoFocus
         />
       </div>
       <div>
         <label htmlFor="dlg-prijmeni">Příjmení</label>
         <input
-          id="dlg-prijmeni" type="text" value={prijmeni} maxLength={120}
+          id="dlg-prijmeni" type="text" value={prijmeni} maxLength={NAME_MAX}
           onChange={(e) => setPrijmeni(e.target.value)}
         />
       </div>
@@ -241,7 +241,7 @@ export function EmailDialog({ user, onClose, onSaved }) {
       <div>
         <label htmlFor="dlg-email">Nový e-mail</label>
         <input
-          id="dlg-email" type="email" value={email} maxLength={80}
+          id="dlg-email" type="email" value={email} maxLength={EMAIL_MAX}
           onChange={(e) => setEmail(e.target.value)} autoFocus
         />
       </div>

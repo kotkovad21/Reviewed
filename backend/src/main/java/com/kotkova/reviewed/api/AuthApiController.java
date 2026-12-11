@@ -100,14 +100,16 @@ public class AuthApiController {
         String prezdivka = body == null || body.prezdivka() == null ? "" : body.prezdivka().trim();
         String heslo = body == null || body.heslo() == null ? "" : body.heslo();
 
-        if (!EMAIL.matcher(email).matches()) {
-            errors.put("email", "Zadejte platný e-mail.");
+        // limity odpovídají skutečným délkám sloupců v databázi (viz UzivatelService)
+        if (!EMAIL.matcher(email).matches() || email.length() > UzivatelService.MAX_EMAIL) {
+            errors.put("email", "Zadejte platný e-mail (nejvýše " + UzivatelService.MAX_EMAIL + " znaků).");
         } else if (uzivatelService.existujeEmail(email)) {
             errors.put("email", "Tento e-mail už je zaregistrovaný.");
         }
 
-        if (prezdivka.length() < 3) {
-            errors.put("prezdivka", "Přezdívka musí mít alespoň 3 znaky.");
+        if (prezdivka.length() < UzivatelService.MIN_PREZDIVKA || prezdivka.length() > UzivatelService.MAX_PREZDIVKA) {
+            errors.put("prezdivka", "Přezdívka musí mít " + UzivatelService.MIN_PREZDIVKA + " až "
+                    + UzivatelService.MAX_PREZDIVKA + " znaků.");
         } else if (uzivatelService.existujePrezdivka(prezdivka)) {
             errors.put("prezdivka", "Tato přezdívka už je zabraná.");
         }

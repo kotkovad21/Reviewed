@@ -95,7 +95,7 @@ describe('nastavení profilu', () => {
     await userEvent.clear(input)
     await userEvent.type(input, 'ab')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Uložit' }))
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent('3 až 40 znaků')
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('3 až 10 znaků')
 
     await userEvent.clear(input)
     await userEvent.type(input, 'Jina') // už ji má jiný uživatel

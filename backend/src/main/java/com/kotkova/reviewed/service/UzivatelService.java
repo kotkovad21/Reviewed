@@ -17,6 +17,13 @@ public class UzivatelService {
     public static final int MAX_BAJTU_HESLA = 72;
     public static final int MIN_ZNAKU_HESLA = 6;
 
+    // Skutečné délky sloupců v tabulce UZIVATELE (ve ZNACÍCH; Oracle ukazuje bajty, tedy 4× víc)
+    public static final int MAX_PREZDIVKA = 10;
+    public static final int MIN_PREZDIVKA = 3;
+    public static final int MAX_JMENO = 30; // křestní jméno i příjmení
+    public static final int MAX_EMAIL = 20;
+    public static final int MAX_POPIS = 40;
+
     private final UzivatelRepository uzivatelRepository;
     private final RoleRepository roleRepository;
     private final MestoRepository mestoRepository;

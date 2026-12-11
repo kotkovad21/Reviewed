@@ -93,19 +93,21 @@ public class ProfileApiController {
         String prijmeni = text(body.prijmeni());
         String popis = text(body.popisProfilu());
 
-        if (prezdivka.length() < 3 || prezdivka.length() > 40) {
-            errors.put("prezdivka", "Přezdívka musí mít 3 až 40 znaků.");
+        // limity odpovídají skutečným délkám sloupců v databázi (viz UzivatelService)
+        if (prezdivka.length() < UzivatelService.MIN_PREZDIVKA || prezdivka.length() > UzivatelService.MAX_PREZDIVKA) {
+            errors.put("prezdivka", "Přezdívka musí mít " + UzivatelService.MIN_PREZDIVKA + " až "
+                    + UzivatelService.MAX_PREZDIVKA + " znaků.");
         } else if (!prezdivka.equals(u.getPrezdivka()) && uzivatelService.existujePrezdivka(prezdivka)) {
             errors.put("prezdivka", "Tato přezdívka už je zabraná.");
         }
-        if (krestni.isEmpty() || krestni.length() > 120) {
-            errors.put("krestniJmeno", "Zadejte křestní jméno (nejvýše 120 znaků).");
+        if (krestni.isEmpty() || krestni.length() > UzivatelService.MAX_JMENO) {
+            errors.put("krestniJmeno", "Zadejte křestní jméno (nejvýše " + UzivatelService.MAX_JMENO + " znaků).");
         }
-        if (prijmeni.isEmpty() || prijmeni.length() > 120) {
-            errors.put("prijmeni", "Zadejte příjmení (nejvýše 120 znaků).");
+        if (prijmeni.isEmpty() || prijmeni.length() > UzivatelService.MAX_JMENO) {
+            errors.put("prijmeni", "Zadejte příjmení (nejvýše " + UzivatelService.MAX_JMENO + " znaků).");
         }
-        if (popis.length() > 160) {
-            errors.put("popisProfilu", "Popis může mít nejvýše 160 znaků.");
+        if (popis.length() > UzivatelService.MAX_POPIS) {
+            errors.put("popisProfilu", "Popis může mít nejvýše " + UzivatelService.MAX_POPIS + " znaků.");
         }
         if (!errors.isEmpty()) return chyby(errors);
 
@@ -162,8 +164,8 @@ public class ProfileApiController {
         Map<String, String> errors = new LinkedHashMap<>();
 
         String email = text(body.email());
-        if (!EMAIL.matcher(email).matches() || email.length() > 80) {
-            errors.put("email", "Zadejte platný e-mail (nejvýše 80 znaků).");
+        if (!EMAIL.matcher(email).matches() || email.length() > UzivatelService.MAX_EMAIL) {
+            errors.put("email", "Zadejte platný e-mail (nejvýše " + UzivatelService.MAX_EMAIL + " znaků).");
         } else if (!email.equalsIgnoreCase(u.getEmail()) && uzivatelService.existujeEmail(email)) {
             errors.put("email", "Tento e-mail už je zaregistrovaný.");
         }

@@ -9,6 +9,7 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.env.Environment;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -41,10 +42,13 @@ public class PasswordMigrationRunner implements ApplicationRunner {
     private final UzivatelRepository uzivatelRepository;
     private final PasswordEncoder passwordEncoder;
     private final Environment environment;
+    private final JdbcTemplate jdbcTemplate;
 
     public PasswordMigrationRunner(UzivatelRepository uzivatelRepository,
                                    PasswordEncoder passwordEncoder,
-                                   Environment environment) {
+                                   Environment environment,
+                                   JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
         this.uzivatelRepository = uzivatelRepository;
         this.passwordEncoder = passwordEncoder;
         this.environment = environment;
@@ -85,6 +89,15 @@ public class PasswordMigrationRunner implements ApplicationRunner {
         if (kMigraci.isEmpty()) {
             log.info("Není co migrovat.");
             return;
+        }
+
+        // 0. sloupec HESLO musí pojmout hash (jen zvětšení, stávající data se nemění)
+        Integer delka = jdbcTemplate.queryForObject(
+                "SELECT CHAR_LENGTH FROM USER_TAB_COLUMNS WHERE TABLE_NAME = 'UZIVATELE' AND COLUMN_NAME = 'HESLO'",
+                Integer.class);
+        if (delka != null && delka < PasswordColumnCheck.POTREBNA_DELKA) {
+            log.info("Sloupec UZIVATELE.HESLO má {} znaků, zvětšuji na 100.", delka);
+            jdbcTemplate.execute("ALTER TABLE UZIVATELE MODIFY HESLO VARCHAR2(100 CHAR)");
         }
 
         // 1. záloha původních hesel (kdyby se něco pokazilo, dá se podle ní hesla vrátit)
